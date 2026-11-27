@@ -77,6 +77,6 @@ for set_name in args.set:
                  f"{args.seed})", fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.98), h_pad=3.2)
     out = os.path.join(args.out, f"bon_v2_examples_{set_name}{args.suffix}.png")
-    fig.savefig(out, dpi=130)
+    fig.savefig(out, dpi=130, bbox_inches="tight", pad_inches=0.15)   # crop the empty margins
     plt.close(fig)
     print(f"[examples] {set_name}: tiles {[tiles[t]['stem'] for t in rows]} -> {out}")
