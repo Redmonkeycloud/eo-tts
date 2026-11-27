@@ -1,24 +1,28 @@
-# Study 2, interim results: TerraDiT-Ω-B on S500 and R2000
+# Study 2 results: TerraDiT-Ω-B on all of Git-Rand (RFULL), R2000 and S500
 
-Results of Study 2 ([experiment_protocol_v2.md](experiment_protocol_v2.md), amendments 1–3) on
-the two subsets. The main set, all 14,932 Git-Rand tiles (RFULL), is being generated; its
-results will be added here. Raw numbers: [`results/bon_v2/`](../results/bon_v2/)
-(`report_S500.md` and `report_R2000.md` hold every cell with its CI).
+Results of Study 2 ([experiment_protocol_v2.md](experiment_protocol_v2.md), amendments 1–3,
+reports 1–2). The main set is RFULL, all 14,932 Git-Rand tiles with 16 samples each (238,912
+samples); R2000 and S500 were run first (amendment 1). Raw numbers:
+[`results/bon_v2/`](../results/bon_v2/) (`report_<set>.md` holds every cell with its CI,
+`tables.md` the values).
 
-**In short.** All three primary verifiers raise the CLIP score on both sets. Measured against
-the average single draw (amendment 3), the VLM verifier V3 (InternVL3-2B, P("yes")) improves
-realism far more than any CLIP-based verifier: on R2000 it lowers FID by 2.8 and KID-DINOv2 by
-14 % at N = 16, and it costs the least fidelity to the ground-truth image. V2 (GeoRSCLIP) gives
-the largest CLIP gain but, on the held-out region S500, makes images less realistic by
-KID-Inception, as Ω-XL did in the pilot. V1 (RemoteCLIP) gives a small, consistent CLIP gain
-and leaves realism unchanged.
+**In short (RFULL).** Every verifier raises the CLIP score significantly; by the registered
+reading all three primary rules (V1, V2, V1+V2) are improvements: CLIP up, FID not
+significantly changed, KID-DINOv2 guard passed. None of the three lowers FID significantly
+after Holm. The VLM verifier V3 (InternVL3-2B, P("yes"), secondary, fixed before RFULL) is the
+only one that clearly improves realism: at N = 16, FID 19.21 against 21.68 for the average
+single draw (−11 %), KID-Inception −18 %, KID-DINOv2 −14 %, falling with every doubling of N,
+while keeping fidelity to the real image best. V2 (GeoRSCLIP) gives the largest CLIP gain
+(+0.0114, about twice V3's) with a small realism gain; V1 (RemoteCLIP) gives a small CLIP gain
+(+0.0028) and, past N = 4, slowly loses on FID. The subsets agree with RFULL; on the held-out
+region S500, V2 makes images less realistic, as Ω-XL did in the pilot.
 
 ## Setup
 
 | | |
 | --- | --- |
 | Model | TerraDiT-Ω-B (released weights), 100 Euler steps, no guidance, bf16 |
-| Sets | S500: 500 Git-Spatial tiles (held-out region); R2000: 2,000 Git-Rand tiles. Same tiles and seeds as the pilot |
+| Sets | RFULL: all 14,932 Git-Rand tiles (main set). R2000: its first 2,000 tiles, same seeds (RFULL reuses these samples). S500: 500 Git-Spatial tiles (held-out region). R2000 and S500 have the tiles and seeds of the pilot |
 | Samples | 16 per tile, independent seeds; Best-of-N picks one of samples 0 … N−1, N ∈ {1, 2, 4, 8, 16} |
 | Compute | 100 Euler steps, CFG 0: 100 NFE per sample, 100 · N NFE per tile (see Compute below) |
 | Primary verifiers | V1 RemoteCLIP ViT-B/32, V2 GeoRSCLIP ViT-L/14, V1+V2 rank average |
@@ -26,8 +30,8 @@ and leaves realism unchanged.
 | Evaluators | CLIP ViT-L/14 score, LPIPS and SSIM vs the tile's real image, FID, KID-Inception, KID-DINOv2 |
 | Statistics | 95 % paired tile bootstrap (10,000 resamples per-image metrics, 1,000 FID/KID); Holm over CLIP and FID × 3 primary rules per set |
 
-FID on 500 or 2,000 images is biased upward. Compare FID values only within a set, never with
-the full-split baseline (21.51) or the paper.
+FID on 500 or 2,000 images is biased upward. Compare FID values only within a set; only RFULL
+FID is comparable with the full-split baseline (21.51) and the paper.
 
 ## Checks on the measurement
 
@@ -36,6 +40,10 @@ the full-split baseline (21.51) or the paper.
 | KID on GPU (float32) vs the float64 pilot numbers | worst deviation 0.025 % of a CI width (threshold 1 %): pass |
 | bf16 vs fp32, same noise (anchor 3) | PSNR 51.0 dB (S500), 47.1 dB (R2000); CLIP, LPIPS, SSIM differ by ≤ 0.0004 |
 | BoN sample 0 vs fp32 baseline, different noise (anchor 2, R2000) | CLIP, LPIPS, SSIM equal; FID 40.47 vs 39.35: **stop rule triggered** (report 1) |
+| bf16 vs fp32, same noise (anchor 3, RFULL: its first 500 tiles) | PSNR 47.1 dB; CLIP, LPIPS, SSIM differ by ≤ 0.0001 |
+| BoN sample 0 vs fp32 baseline, different noise (anchor 2, RFULL) | CLIP, LPIPS, SSIM differ by ≤ 0.0002 (CIs include 0); FID 21.90 vs 21.51, Δ +0.39 [−0.02, +0.77] against a threshold of 0.38: **stop rule triggered, narrowly** (report 2) |
+| Ω-B baseline vs the paper's Ω-B ablation (anchor 1) | FID 21.51 vs 21.97, SSIM 0.2636 vs 0.2632, CLIP 0.2828 vs 0.2759 |
+| Interrupted generation (power cut 2026-11-21, then resumed) | every PNG written atomically; `11_check_samples.py`: 238,912 samples, 0 broken, 0 partial |
 
 **Why the stop rule triggered.** The N = 1 reference is sample 0. Taking sample k of every tile
 gives 16 independent draws of the whole set from the same model (post-hoc diagnostic,
@@ -45,15 +53,17 @@ gives 16 independent draws of the whole set from the same model (post-hoc diagno
 | --- | --- | --- | --- |
 | R2000, Ω-B | 39.70 ± 0.34 | 39.17 – 40.47 | **40.47** (highest) |
 | S500, Ω-B | 70.96 ± 0.95 | 69.75 – 73.17 | **73.17** (highest) |
+| RFULL, Ω-B | 21.68 ± 0.12 | 21.46 – 21.90 | **21.90** (highest) |
 | R2000, Ω-XL (pilot) | 29.32 ± 0.28 | 28.75 – 29.69 | 29.38 (ordinary) |
 | S500, Ω-XL (pilot) | 68.94 ± 0.87 | 67.72 – 70.80 | 68.83 (ordinary) |
 
-The fp32 baseline (39.35) is an ordinary draw; sample 0 is not. Sample 0 is ordinary on every
+The fp32 baseline (39.35 on R2000, 21.51 on RFULL) is an ordinary draw; sample 0 is not. Sample 0 is ordinary on every
 per-image score, verifier score and simple image statistic (`results/bon_v2/sample0_check.md`),
 and it reproduces under another batch layout and in fp32, so no defect in generation or scoring
 was found. Because a single draw is a noisy reference for set-level metrics, amendment 3 adds
 the **average single draw** as a second reference. For S500 and R2000 that reference is
-post-hoc; for RFULL it was fixed before the analysis.
+post-hoc; for RFULL it was fixed before any RFULL sample beyond the R2000 tiles existed. On
+RFULL the stop rule triggered by 0.007 FID for the same reason (report 2).
 
 ## Compute: NFE
 
@@ -75,7 +85,7 @@ budget unit for comparing search algorithms with Best-of-N in the next stage.
 
 ## Figures
 
-![Metric values vs N for every verifier, S500 and R2000](assets/bon_v2_scaling.png)
+![Metric values vs N for every verifier, S500, R2000 and RFULL](assets/bon_v2_scaling.png)
 
 FID, CLIP score and KID-DINOv2 of the selected images as N grows (bands: 95 % CI of the change
 from sample 0; dotted: the average single draw). Drawn by `scripts/16_plot_v2.py`.
@@ -84,6 +94,9 @@ from sample 0; dotted: the average single draw). Drawn by `scripts/16_plot_v2.py
 
 Each point is one verifier on one set at N = 16, against the average single draw: further right
 is better caption agreement, further down is more realistic. V2 sits furthest right, V3 lowest.
+On RFULL (diamonds) the CIs are small enough to separate the verifiers.
+
+![Examples, RFULL](assets/bon_v2_examples_RFULL.png)
 
 ![Examples, R2000](assets/bon_v2_examples_R2000.png)
 
@@ -92,7 +105,125 @@ is better caption agreement, further down is more realistic. V2 sits furthest ri
 Tiles drawn at random (seed 2026) by `scripts/17_examples_v2.py`: the real image, sample 0 and
 the best of 16 by V1, V2 and V3.
 
-## Metric values at N = 16
+## Main result: RFULL (all 14,932 Git-Rand tiles)
+
+238,912 samples, scored by all five rules. FID here is on the full split, so it is comparable
+with the Ω-B baseline (21.51) and the paper's Ω-B ablation (21.97).
+
+### Metric values at N = 16
+
+| Selection | CLIP ↑ | LPIPS ↓ | SSIM ↑ | FID ↓ | KID-Inception ×10³ ↓ | KID-DINOv2 ×10³ ↓ |
+| --- | --- | --- | --- | --- | --- | --- |
+| fp32 paper-protocol baseline (anchor 1; KID on 1,000-image subsets) | 0.2828 | 0.3394 | 0.2636 | 21.51 | 12.16 | – |
+| N = 1: sample 0 (registered reference) | 0.2827 | 0.3391 | 0.2635 | 21.90 | 12.44 | 1171.5 |
+| N = 1: average single draw (amendment 3) | 0.2828 | 0.3394 | 0.2634 | 21.68 | 12.23 | 1178.3 |
+| N = 16: V1 RemoteCLIP | 0.2855 | 0.3413 | 0.2516 | 21.97 | 12.28 | 1125.6 |
+| N = 16: V2 GeoRSCLIP | 0.2941 | 0.3407 | 0.2528 | 21.49 | 11.86 | 1100.5 |
+| N = 16: V1+V2 | 0.2920 | 0.3404 | 0.2505 | 21.59 | 12.02 | 1101.0 |
+| N = 16: V3 VLM (secondary) | 0.2891 | 0.3384 | 0.2590 | **19.21** | **10.06** | **1017.7** |
+| N = 16: V1+V3 (secondary) | 0.2890 | 0.3391 | 0.2545 | 20.14 | 10.81 | 1020.2 |
+| N = 16: oracle (upper bound, picks by the evaluator itself) | 0.3127 | 0.2998 | 0.3111 | – | – | – |
+
+### Registered primary endpoints (N = 16 vs sample 0)
+
+| Verifier | Δ CLIP [95 % CI] | Δ FID [95 % CI] | Guard: Δ KID-DINOv2 ×10³ [95 % CI] (margin 117.1) | Verdict |
+| --- | --- | --- | --- | --- |
+| V1 RemoteCLIP | **+0.0028** [+0.0024, +0.0032] | +0.07 [−0.33, +0.45] | −45.9 [−61.1, −30.9]: pass | improvement |
+| V2 GeoRSCLIP | **+0.0114** [+0.0110, +0.0118] | −0.41 [−0.83, −0.03] | −70.9 [−86.1, −55.6]: pass | improvement |
+| V1+V2 | **+0.0093** [+0.0089, +0.0097] | −0.31 [−0.72, +0.05] | −70.4 [−85.6, −55.8]: pass | improvement |
+
+Bold: significant after Holm over the six tests (CLIP p_Holm = 0.0006 for all three). FID:
+p_Holm 0.81 (V1), 0.11 (V2; unadjusted p = 0.038), 0.18 (V1+V2), so no FID change is
+significant. An improvement needs a significant CLIP gain, no significant FID increase and a
+passed guard; all three rules meet it. Sample 0 is the highest-FID draw (report 2), so the FID
+differences above start from a slightly poor reference; the next table uses the average draw.
+
+### N = 16 vs the average single draw (amendment 3, fixed in advance for RFULL)
+
+| Verifier | Δ CLIP | Δ FID | Δ KID-Inception ×10³ | Δ KID-DINOv2 ×10³ |
+| --- | --- | --- | --- | --- |
+| V1 RemoteCLIP | **+0.0027** [+0.0024, +0.0030] | +0.29 [−0.01, +0.54] | +0.05 [−0.16, +0.29] | **−52.7** [−63.1, −42.2] |
+| V2 GeoRSCLIP | **+0.0114** [+0.0111, +0.0116] | −0.19 [−0.49, +0.06] | **−0.37** [−0.59, −0.15] | **−77.8** [−86.9, −67.4] |
+| V1+V2 | **+0.0092** [+0.0090, +0.0095] | −0.10 [−0.42, +0.15] | −0.21 [−0.43, +0.03] | **−77.3** [−87.8, −66.7] |
+| V3 VLM (secondary) | **+0.0063** [+0.0060, +0.0066] | **−2.48** [−2.75, −2.24] | **−2.17** [−2.36, −1.98] | **−160.6** [−170.8, −149.9] |
+| V1+V3 (secondary) | **+0.0062** [+0.0059, +0.0065] | **−1.54** [−1.84, −1.30] | **−1.42** [−1.63, −1.22] | **−158.1** [−168.2, −147.4] |
+
+Bold: the 95 % CI excludes 0 (secondary analysis, no multiplicity correction). Lower FID and
+KID are better. Reference values: FID 21.68, KID-Inception 12.23 ×10³, KID-DINOv2 1,178 ×10³.
+
+### Fidelity to the real image (N = 16 vs sample 0)
+
+| Verifier | Δ LPIPS (lower is better) | Δ SSIM (higher is better) |
+| --- | --- | --- |
+| V1 RemoteCLIP | +0.0022 [+0.0016, +0.0028] | −0.0119 [−0.0126, −0.0111] |
+| V2 GeoRSCLIP | +0.0015 [+0.0009, +0.0021] | −0.0107 [−0.0115, −0.0100] |
+| V1+V2 | +0.0013 [+0.0007, +0.0018] | −0.0130 [−0.0138, −0.0123] |
+| V3 VLM (secondary) | **−0.0007** [−0.0013, −0.0001] | **−0.0045** [−0.0053, −0.0038] |
+| V1+V3 (secondary) | −0.0001 [−0.0006, +0.0005] | −0.0090 [−0.0098, −0.0083] |
+
+Every verifier lowers SSIM; V3 loses the least (about 40 % of what the CLIP-based verifiers
+lose) and is the only one that brings the images significantly closer to the real tile by
+LPIPS.
+
+### Metric values at every N
+
+N = 1 is sample 0; NFE per tile is 100 · N. FID of the 16 single draws: 21.90, 21.46, 21.69,
+21.63, 21.61, 21.53, 21.72, 21.51, 21.78, 21.73, 21.82, 21.79, 21.66, 21.71, 21.57, 21.81
+(mean 21.68).
+
+**FID ↓**
+
+| Verifier | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 |
+| --- | --- | --- | --- | --- | --- |
+| V1 RemoteCLIP | 21.90 | 21.42 | 21.43 | 21.60 | 21.97 |
+| V2 GeoRSCLIP | 21.90 | 21.31 | 21.33 | 21.29 | 21.49 |
+| V1+V2 | 21.90 | 21.31 | 21.39 | 21.44 | 21.59 |
+| V3 VLM (secondary) | 21.90 | 20.70 | 20.02 | 19.52 | 19.21 |
+| V1+V3 (secondary) | 21.90 | 20.71 | 20.27 | 20.04 | 20.14 |
+
+**CLIP score ↑**
+
+| Verifier | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 |
+| --- | --- | --- | --- | --- | --- |
+| V1 RemoteCLIP | 0.2827 | 0.2842 | 0.2848 | 0.2852 | 0.2855 |
+| V2 GeoRSCLIP | 0.2827 | 0.2870 | 0.2901 | 0.2923 | 0.2941 |
+| V1+V2 | 0.2827 | 0.2870 | 0.2891 | 0.2906 | 0.2920 |
+| V3 VLM (secondary) | 0.2827 | 0.2853 | 0.2869 | 0.2881 | 0.2891 |
+| V1+V3 (secondary) | 0.2827 | 0.2853 | 0.2867 | 0.2881 | 0.2890 |
+
+**KID-Inception ×10³ ↓**
+
+| Verifier | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 |
+| --- | --- | --- | --- | --- | --- |
+| V1 RemoteCLIP | 12.44 | 12.06 | 11.99 | 12.05 | 12.28 |
+| V2 GeoRSCLIP | 12.44 | 11.96 | 11.93 | 11.83 | 11.86 |
+| V1+V2 | 12.44 | 11.96 | 11.99 | 11.99 | 12.02 |
+| V3 VLM (secondary) | 12.44 | 11.44 | 10.88 | 10.39 | 10.06 |
+| V1+V3 (secondary) | 12.44 | 11.44 | 11.08 | 10.84 | 10.81 |
+
+**KID-DINOv2 ×10³ ↓**
+
+| Verifier | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 |
+| --- | --- | --- | --- | --- | --- |
+| V1 RemoteCLIP | 1171.5 | 1144.4 | 1134.0 | 1120.5 | 1125.6 |
+| V2 GeoRSCLIP | 1171.5 | 1138.0 | 1126.6 | 1105.4 | 1100.5 |
+| V1+V2 | 1171.5 | 1138.0 | 1117.6 | 1102.4 | 1101.0 |
+| V3 VLM (secondary) | 1171.5 | 1101.4 | 1061.4 | 1034.8 | 1017.7 |
+| V1+V3 (secondary) | 1171.5 | 1101.4 | 1066.7 | 1040.3 | 1020.2 |
+
+Verifier–evaluator agreement (within-tile Spearman with the CLIP evaluator): V1 0.11, V2 0.35,
+V3 0.19. Verifier validity on the real RFULL tiles (share of other captions scored above the
+tile's own; 0.5 = chance): V1 0.081, V2 0.032. At N = 16 every rule picks each sample index
+882–1,016 times (933 expected): no position bias.
+
+
+## Subsets: R2000 and S500 (interim results)
+
+Run before RFULL (amendment 1). The R2000 tiles are the first 2,000 tiles of RFULL with the
+same samples, so R2000 is not independent of RFULL; it also serves as the R2000-prefix
+analysis of the protocol. For these two sets the average-draw reference is post-hoc.
+
+### Metric values at N = 16
 
 Generated from `results/bon_v2/<set>.json` by `scripts/15_tables_v2.py` (also written to
 `results/bon_v2/tables.md`). The differences with CIs follow in Results 1–3.
@@ -123,7 +254,7 @@ Generated from `results/bon_v2/<set>.json` by `scripts/15_tables_v2.py` (also wr
 | N = 16: V1+V3 (secondary) | 0.2831 | 0.3438 | 0.3176 | 69.81 | 13.25 | 1151.4 |
 | N = 16: oracle (upper bound, picks by the evaluator itself) | 0.3077 | 0.3019 | 0.3926 | – | – | – |
 
-## Result 1: registered primary endpoints (N = 16 vs sample 0)
+### Result 1: registered primary endpoints (N = 16 vs sample 0)
 
 | Set | Verifier | Δ CLIP [95 % CI] | Δ FID [95 % CI] | Guard: Δ KID-DINOv2 ×10³ [95 % CI] (margin) | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -139,7 +270,7 @@ V1+V2 on R2000, ≥ 0.19 elsewhere). An improvement needs a significant CLIP gai
 significant FID increase and a passed guard. On R2000 these FID differences are measured from
 the unusually poor sample 0 (stop rule), so Result 2 is the more reliable reading of FID and KID.
 
-## Result 2: N = 16 vs the average single draw (amendment 3)
+### Result 2: N = 16 vs the average single draw (amendment 3)
 
 | Set | Verifier | Δ CLIP | Δ FID | Δ KID-Inception ×10³ | Δ KID-DINOv2 ×10³ |
 | --- | --- | --- | --- | --- | --- |
@@ -157,7 +288,7 @@ the unusually poor sample 0 (stop rule), so Result 2 is the more reliable readin
 Bold: the 95 % CI excludes 0 (no multiplicity correction; secondary analysis). Lower FID and
 KID are better. KID-DINOv2 of the average draw: 1,188 ×10³ on R2000, 1,312 ×10³ on S500.
 
-## Result 3: fidelity to the real image (N = 16 vs sample 0)
+### Result 3: fidelity to the real image (N = 16 vs sample 0)
 
 | Set | Verifier | Δ LPIPS (lower is better) | Δ SSIM (higher is better) |
 | --- | --- | --- | --- |
@@ -177,7 +308,7 @@ resemblance to the one real image. V3 loses the least SSIM on both sets and is t
 verifier that significantly improves LPIPS (on S500). Sample 0 is ordinary on LPIPS and SSIM,
 so this table needs no second reference.
 
-## Result 4: metric values at every N
+### Result 4: metric values at every N
 
 N = 1 is sample 0. The average single draw is 39.70 FID on R2000 and 70.96 on S500.
 
@@ -244,7 +375,7 @@ N = 1 is sample 0. The average single draw is 39.70 FID on R2000 and 70.96 on S5
 With two candidates, every rank average reduces to its tie-breaking verifier, so V1+V2 equals
 V2 and V1+V3 equals V3 at N = 2.
 
-## Result 5: how well each verifier recognises the right caption
+### Result 5: how well each verifier recognises the right caption
 
 On real tiles, the share of other captions that a verifier scores above the tile's own caption
 (0 = own caption first, 0.5 = chance). V3 candidates: 500 R2000 tiles, own caption against 20
@@ -262,32 +393,44 @@ result of it was computed (deviation in amendment 2, part B).
 
 ## Reading the results
 
-1. **Selection improves caption agreement with every verifier, on both sets.** The CLIP gain
-   grows with N for every rule. V2 gives the largest gain (+0.011 to +0.015 at N = 16). V2 and
-   the CLIP evaluator are both ViT-L/14 CLIP models (within-tile Spearman 0.35–0.40), so part
-   of that gain is shared ancestry; V3 is a different kind of model.
-2. **V3 is the verifier that improves realism.** On R2000 its FID falls with every doubling of
-   N (40.47 → 38.94 → 37.87 → 37.27 → 36.94), 2.8 below the average draw at N = 16, with
-   KID-Inception and KID-DINOv2 falling too. It is also the best of all verifiers at recognising
-   the right caption on real tiles, and it costs the least fidelity to the real image.
-3. **On the held-out region, V2 trades realism for caption agreement.** On S500, V2 raises
-   KID-Inception significantly (+3.0 ×10³ against the average draw) and KID-DINOv2 by 87 ×10³
-   (CI includes 0), and fails the registered guard. With Ω-XL in the pilot, the same verifier
-   on the same tiles raised KID-DINOv2 by 37 %. V3 and V1+V3 instead lower KID-DINOv2 on S500.
-4. **V1 gives a small but consistent CLIP gain and leaves realism unchanged** on both sets. Its
-   rank average with V3 keeps most of V3's realism gain.
+1. **Selection improves caption agreement with every verifier, on every set.** The CLIP gain
+   grows with N for every rule, and on RFULL every N = 16 gain has a CI far from 0. V2 gives
+   the largest gain (+0.0114 on RFULL). V2 and the CLIP evaluator are both ViT-L/14 CLIP models
+   (within-tile Spearman 0.35), so part of that gain is shared ancestry; V3 is a different kind
+   of model (0.19).
+2. **Only the VLM verifier V3 clearly improves realism.** On RFULL its FID falls with every
+   doubling of N (21.90 → 20.70 → 20.02 → 19.52 → 19.21), 2.48 below the average draw and 2.30
+   below the fp32 baseline at N = 16, with KID-Inception (−18 %) and KID-DINOv2 (−14 %) falling
+   too. It recognises the right caption best on real tiles (amendment 2) and costs the least
+   fidelity to the real image. The R2000 result (FID −2.8 against the average draw) is confirmed
+   with every reference fixed in advance. Its CLIP gain is about half of V2's.
+3. **CLIP-based verifiers help realism only a little, and only at small N.** By FID, V1, V2 and
+   V1+V2 are best at N = 2–8 and drift back at N = 16; V1 ends slightly above the average draw
+   (+0.29 [−0.01, +0.54]). By KID-DINOv2 all three improve (−53 to −78 ×10³). Selecting harder
+   for agreement with a CLIP model does not keep making images more realistic.
+4. **The registered verdict is "improvement" for all three primary rules on RFULL**, but none
+   lowers FID significantly after Holm. With V1, the supervisor's main interest, the gain is in
+   caption agreement (+0.0028) and DINOv2 realism, not in FID.
+5. **On the held-out region, V2 trades realism for caption agreement.** On S500, V2 raises
+   KID-Inception significantly (+3.0 ×10³ against the average draw) and fails the registered
+   guard, as Ω-XL did in the pilot. RFULL contains no held-out region, so this is not re-tested.
+6. **Rank averages with V3 keep most of V3's realism gain** (V1+V3: FID −1.54, KID-DINOv2 −158
+   ×10³ on RFULL) with the same CLIP gain as V3 alone.
 
 ## Caveats
 
-- V3 and the average-draw reference are secondary. For S500 and R2000 the average-draw
-  reference was added after these results were seen, after the stop rule triggered; it is
-  post-hoc here. RFULL tests both as fixed in advance.
-- The cause of the unusually poor sample 0 with Ω-B is not known (report 1).
+- V3 and the average-draw reference are secondary. On RFULL both were fixed in advance
+  (amendments 2 and 3); on S500 and R2000 the average-draw reference is post-hoc.
+- The stop rule triggered on R2000 (report 1) and, by 0.007 FID, on RFULL (report 2), both
+  times because sample 0, the registered N = 1 reference, is the poorest of the 16 draws on FID.
+  Its cause is not known; no defect in generation or scoring was found.
+- V3 scores images with a VLM whose training data may overlap with Git-10M; not checked (as
+  for V1 and V2).
 - FID on 500 and 2,000 images is biased and noisy: two independent draws of the same model
-  differ by up to 1.3 FID on R2000 and 3.4 on S500.
-- S500 is a single held-out region of 500 tiles.
+  differ by up to 1.3 FID on R2000 and 3.4 on S500 (0.33 at the 95th percentile on RFULL).
+- One base model (Ω-B), one sampler setting (100 Euler steps, no guidance), one held-out region.
 
 ## Next
 
-RFULL (all 14,932 Git-Rand tiles, 238,912 samples) is being generated, with scoring by all
-verifiers including V3 and the full analysis to follow.
+Search algorithms beyond Best-of-N, compared with it at equal NFE (Rollover Budget Forcing,
+zero-order search, search over paths), with the verifier choice informed by these results.

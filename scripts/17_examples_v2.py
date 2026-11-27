@@ -1,6 +1,6 @@
 """Qualitative figure: what each verifier picks out of 16 samples (Study 2, Ω-B).
 
-    python scripts/17_examples_v2.py --set S500 R2000            # -> docs/assets/bon_v2_examples_<set>.png
+    python scripts/17_examples_v2.py                            # -> docs/assets/bon_v2_examples_<set>.png
     python scripts/17_examples_v2.py --set R2000 --tiles 6 --seed 1
 
 For --tiles tiles drawn at random from the set (fixed seed, so nobody picks flattering
@@ -27,7 +27,7 @@ from eotts.provenance import REPO_ROOT
 from eotts.scoring.score_run import load_scores
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--set", nargs="+", default=["S500", "R2000"])
+ap.add_argument("--set", nargs="+", default=["S500", "R2000", "RFULL"])
 ap.add_argument("--tiles", type=int, default=4)
 ap.add_argument("--seed", type=int, default=2026)
 ap.add_argument("--n", type=int, default=16)

@@ -56,10 +56,10 @@ If you use this repository, please cite their work:
 | Full Git-Spatial baseline | not run; Spatial is used as a held-out test set for search ([why](docs/experiment_protocol.md#anchors)) |
 | Study 2 protocol: TerraDiT-Ω-B, all 14,932 Git-Rand tiles, N up to 16, FID as a primary endpoint | done, fixed before any run ([protocol v2](docs/experiment_protocol_v2.md)) |
 | Study 2, anchor 1: paper-protocol baseline, TerraDiT-Ω-B, Git-Rand | done: FID 21.51 vs 21.97 in the paper's Ω-B ablation ([details](docs/baseline_reproduction.md#terradit-ω-b-on-git-rand-study-2-anchor-1)) |
-| Study 2, Ω-B: Best-of-N on S500 and R2000, 3 primary verifiers + VLM verifier V3 | done ([interim results](docs/bon_v2_results.md)) |
+| Study 2, Ω-B: Best-of-N on S500 and R2000, 3 primary verifiers + VLM verifier V3 | done ([results](docs/bon_v2_results.md#subsets-r2000-and-s500-interim-results)) |
 | V3: VLM verifier (InternVL3-2B, P("yes")), chosen on real tiles | done: best caption recognition of all verifiers ([amendment 2](docs/experiment_protocol_v2.md)) |
-| Study 2, Ω-B: Best-of-N on all 14,932 Git-Rand tiles (RFULL, 238,912 samples) | running, about 7 days of GPU time |
-| Rollover Budget Forcing with custom allocation rules | later |
+| Study 2, Ω-B: Best-of-N on all 14,932 Git-Rand tiles (RFULL, 238,912 samples) | done: all 3 primary rules improve CLIP with FID unchanged; V3 lowers FID from 21.68 to 19.21 at N = 16 ([results](docs/bon_v2_results.md)) |
+| Search beyond Best-of-N at equal NFE (Rollover Budget Forcing, zero-order search, search over paths) | next |
 
 ## Baseline results
 
@@ -85,18 +85,53 @@ Raw output: [results/baseline/omega_xl_random_omega.json](results/baseline/omega
 [results/baseline/omega_base_random_omega.json](results/baseline/omega_base_random_omega.json).
 Each Best-of-N study is compared against the re-run of its own base model.
 
-## Best-of-N results, Study 2: TerraDiT-Ω-B (interim, S500 and R2000)
+## Best-of-N results, Study 2: TerraDiT-Ω-B on all of Git-Rand (RFULL), R2000 and S500
 
 Metric values for each verifier at N = 16 (the best of 16 samples per tile), next to the two
 N = 1 references: sample 0 (the registered reference) and the average single draw (amendment 3;
-sample 0 turned out to be an unusually poor draw on FID with Ω-B). FID on 2,000 or 500 images is
-biased upward, so compare FID only within a table, not with the full-split values above.
-Differences with 95 % CIs and significance: [docs/bon_v2_results.md](docs/bon_v2_results.md).
-V3 (VLM verifier) and V1+V3 are secondary rules.
+sample 0 turned out to be the poorest of the 16 draws on FID with Ω-B). RFULL is the main set;
+its FID is on the full split and comparable with the baseline above. FID on 2,000 or 500 images
+is biased upward, so compare FID only within a table. Differences with 95 % CIs and
+significance: [docs/bon_v2_results.md](docs/bon_v2_results.md). V3 (VLM verifier) and V1+V3 are
+secondary rules, fixed before RFULL.
 
-![Metric values vs N for every verifier, S500 and R2000](docs/assets/bon_v2_scaling.png)
+![Metric values vs N for every verifier, S500, R2000 and RFULL](docs/assets/bon_v2_scaling.png)
 
 ![Caption agreement vs realism at N = 16](docs/assets/bon_v2_tradeoff.png)
+
+### RFULL (all 14,932 Git-Rand tiles, 238,912 samples)
+
+| Selection | CLIP ↑ | LPIPS ↓ | SSIM ↑ | FID ↓ | KID-Inception ×10³ ↓ | KID-DINOv2 ×10³ ↓ |
+| --- | --- | --- | --- | --- | --- | --- |
+| fp32 paper-protocol baseline (anchor 1; KID on 1,000-image subsets) | 0.2828 | 0.3394 | 0.2636 | 21.51 | 12.16 | – |
+| N = 1: sample 0 (registered reference) | 0.2827 | 0.3391 | 0.2635 | 21.90 | 12.44 | 1171.5 |
+| N = 1: average single draw (amendment 3) | 0.2828 | 0.3394 | 0.2634 | 21.68 | 12.23 | 1178.3 |
+| N = 16: V1 RemoteCLIP | 0.2855 | 0.3413 | 0.2516 | 21.97 | 12.28 | 1125.6 |
+| N = 16: V2 GeoRSCLIP | 0.2941 | 0.3407 | 0.2528 | 21.49 | 11.86 | 1100.5 |
+| N = 16: V1+V2 | 0.2920 | 0.3404 | 0.2505 | 21.59 | 12.02 | 1101.0 |
+| N = 16: V3 VLM (secondary) | 0.2891 | 0.3384 | 0.2590 | **19.21** | **10.06** | **1017.7** |
+| N = 16: V1+V3 (secondary) | 0.2890 | 0.3391 | 0.2545 | 20.14 | 10.81 | 1020.2 |
+| N = 16: oracle (upper bound, picks by the evaluator itself) | 0.3127 | 0.2998 | 0.3111 | – | – | – |
+
+FID at every N (NFE per tile = 100 · N; the 16 single draws: 21.46 to 21.90, mean 21.68):
+
+| Verifier | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 |
+| --- | --- | --- | --- | --- | --- |
+| V1 RemoteCLIP | 21.90 | 21.42 | 21.43 | 21.60 | 21.97 |
+| V2 GeoRSCLIP | 21.90 | 21.31 | 21.33 | 21.29 | 21.49 |
+| V1+V2 | 21.90 | 21.31 | 21.39 | 21.44 | 21.59 |
+| V3 VLM (secondary) | 21.90 | 20.70 | 20.02 | 19.52 | 19.21 |
+| V1+V3 (secondary) | 21.90 | 20.71 | 20.27 | 20.04 | 20.14 |
+
+CLIP score at every N:
+
+| Verifier | N = 1 | N = 2 | N = 4 | N = 8 | N = 16 |
+| --- | --- | --- | --- | --- | --- |
+| V1 RemoteCLIP | 0.2827 | 0.2842 | 0.2848 | 0.2852 | 0.2855 |
+| V2 GeoRSCLIP | 0.2827 | 0.2870 | 0.2901 | 0.2923 | 0.2941 |
+| V1+V2 | 0.2827 | 0.2870 | 0.2891 | 0.2906 | 0.2920 |
+| V3 VLM (secondary) | 0.2827 | 0.2853 | 0.2869 | 0.2881 | 0.2891 |
+| V1+V3 (secondary) | 0.2827 | 0.2853 | 0.2867 | 0.2881 | 0.2890 |
 
 ### R2000 (2,000 Git-Rand tiles)
 
@@ -147,6 +182,8 @@ FID at every N (the 16 single draws: 69.75 to 73.17, mean 70.96):
 What each verifier picks, on tiles drawn at random (real image, sample 0, and the best of 16
 by V1, V2 and V3):
 
+![Examples, RFULL](docs/assets/bon_v2_examples_RFULL.png)
+
 ![Examples, R2000](docs/assets/bon_v2_examples_R2000.png)
 
 ![Examples, S500](docs/assets/bon_v2_examples_S500.png)
@@ -173,6 +210,9 @@ paths) will be compared with Best-of-N at equal NFE.
 
 | Set | Verifier | CLIP gain | FID change | Guard (KID-DINOv2) | Verdict |
 | --- | --- | --- | --- | --- | --- |
+| RFULL | V1 RemoteCLIP | significant | not significant | pass | improvement |
+| RFULL | V2 GeoRSCLIP | significant | not significant | pass | improvement |
+| RFULL | V1+V2 | significant | not significant | pass | improvement |
 | R2000 | V1 RemoteCLIP | significant | not significant | pass | improvement |
 | R2000 | V2 GeoRSCLIP | significant | significant decrease | pass | improvement |
 | R2000 | V1+V2 | significant | significant decrease | pass | improvement |
@@ -180,12 +220,15 @@ paths) will be compared with Best-of-N at equal NFE.
 | S500 | V2 GeoRSCLIP | significant | not significant | **fail** | not an improvement |
 | S500 | V1+V2 | significant | not significant | pass | improvement |
 
-In short: every verifier raises the CLIP score on both sets, V2 the most. The VLM verifier V3
-gives the most realistic images: on R2000 the lowest FID (36.94 against 39.70 for the average
-draw) and the lowest KID, and it keeps SSIM and LPIPS closest to the unselected samples. On the
-held-out region S500, V2 makes images less realistic (KID-Inception 16.04 and KID-DINOv2 1399.6,
-both above the average draw), as Ω-XL did in the pilot. V1 gives a small, consistent CLIP gain.
-RFULL, the main set, will test these findings with every reference fixed in advance.
+In short: every verifier raises the CLIP score on every set, V2 the most (+0.0114 on RFULL).
+By the registered reading all three primary rules are improvements on RFULL, but none lowers
+FID significantly; the CLIP-based verifiers help FID only at small N and drift back by N = 16.
+The VLM verifier V3 is the one that makes images more realistic: on RFULL its FID falls with
+every doubling of N to 19.21 at N = 16, against 21.68 for the average single draw (−11 %),
+with KID-Inception −18 % and KID-DINOv2 −14 %, and it keeps SSIM and LPIPS closest to the
+unselected samples. On the held-out region S500, V2 makes images less realistic, as Ω-XL did in
+the pilot. The stop rule triggered narrowly on RFULL (FID 0.39 against a threshold of 0.38),
+again because sample 0 is the poorest draw; see report 2 in the protocol.
 Tables are generated from `results/bon_v2/*.json` by `scripts/15_tables_v2.py`, figures by
 `scripts/16_plot_v2.py` and `scripts/17_examples_v2.py`.
 
@@ -324,9 +367,13 @@ python scripts/06_score_bon.py --run R2000_omega_base --components none --vlm v3
 python scripts/06_score_bon.py --run RFULL_omega_base --components none --vlm v3_internvl3_2b
 # analysis (add --v3 v3_internvl3_2b for the secondary V3 rules)
 python scripts/10_analyze_v2.py --check-gpu-kid                                          # GPU KID vs the pilot numbers
-python scripts/10_analyze_v2.py --set S500                                               # -> results/bon_v2/report_S500.md
-python scripts/10_analyze_v2.py --set R2000
-python scripts/10_analyze_v2.py --set RFULL
+python scripts/10_analyze_v2.py --set S500 --v3 v3_internvl3_2b                          # -> results/bon_v2/report_S500.md
+python scripts/10_analyze_v2.py --set R2000 --v3 v3_internvl3_2b
+python scripts/10_analyze_v2.py --set RFULL --v3 v3_internvl3_2b                         # ~10 h, FID bootstrap on the CPU
+# tables and figures
+python scripts/15_tables_v2.py                                                           # -> results/bon_v2/tables.md
+python scripts/16_plot_v2.py                                                             # -> docs/assets/bon_v2_scaling.png, bon_v2_tradeoff.png
+python scripts/17_examples_v2.py --set S500 R2000 RFULL                                  # -> docs/assets/bon_v2_examples_<set>.png
 ```
 
 Every step resumes after an interruption. Each sample has its own seed, derived from

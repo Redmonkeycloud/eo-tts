@@ -347,6 +347,31 @@ Recorded as the stop rule requires, before the R2000 endpoints are interpreted.
   every score and on simple image statistics. No result of S500 or R2000 on FID, KID-Inception
   or KID-DINOv2 is interpreted until the cause is found.
 
+### Report 2 (2026-11-27): the stop rule triggered on RFULL, narrowly
+
+Recorded as the stop rule requires, before the RFULL endpoints are interpreted
+(`results/bon_v2/anchors_RFULL.json`).
+
+- **What triggered.** Anchor 2 on RFULL: FID of BoN sample 0 (bf16, per-sample seeds) is
+  21.90, FID of the fp32 paper-protocol baseline is 21.51; Δ = +0.390 [−0.021, +0.773]
+  (p = 0.064). The half-width of the narrowest N = 16 FID CI on RFULL is 0.383 (V1+V2).
+  0.390 > 0.383, by 0.007. The CI of the anchor difference itself includes 0.
+- **What did not trigger.** E1–E3 on anchors 2 and 3: every difference ≤ 0.0002 (anchor 2,
+  all CIs include 0) and ≤ 0.0001 (anchor 3, same noise, 500 tiles, PSNR 47.1 dB). Anchor 1:
+  our Ω-B baseline FID 21.51 vs 21.97 in the paper's ablation, SSIM 0.2636 vs 0.2632.
+- **The same cause as report 1, now with the reference fixed in advance.** The 16 single draws
+  (sample k of every tile) have FID 21.68 ± 0.12 (range 21.46–21.90); two draws differ by
+  0.12 at the median and 0.33 at the 95th percentile. Sample 0 is again the highest of the 16
+  (21.90, z = +2.0 against samples 1–15); the fp32 baseline (21.51) is an ordinary draw
+  (z = −1.4). Sample 0 against the average single draw: Δ FID +0.215 [−0.052, +0.492]. So
+  the anchor difference is the noise draw of sample 0, not precision (anchor 3) and not the
+  pipeline: the baseline images and sample 0 were scored by the same code.
+- **Decision.** As fixed by amendment 3 before any RFULL sample beyond R2000 existed, the
+  RFULL distribution metrics are read against both references: the registered sample 0
+  (primary endpoints, unchanged) and the average single draw (secondary, not post-hoc on
+  RFULL). Where the two disagree on FID, the text says so. CLIP, LPIPS, SSIM and the
+  KID-DINOv2 guard are not affected by the trigger.
+
 ## Deviations
 
 None yet.
