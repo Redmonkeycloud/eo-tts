@@ -60,8 +60,12 @@ def _resumable(sdir, tag, n, batch_size, compute, ckpt_every=200):
 
 
 def score_images(*, tiles, image_path, ks, out_dir, subset, device, batch_size=32,
-                 components=("verifiers", "evaluators", "inception", "dino"), vlms=()):
-    """tiles: protocol tiles; image_path(tile, k) -> path; subset: Git10MSubset for GT + captions."""
+                 components=("verifiers", "evaluators", "inception", "dino"), vlms=(), vlm_passes=()):
+    """tiles: protocol tiles; image_path(tile, k) -> path; subset: Git10MSubset for GT + captions.
+
+    vlm_passes: Study 3 scoring passes "model:pass" (eotts/study3/verifiers.py), each saved as
+    scores/vlm3_<model>_<pass>.npz.
+    """
     import torch
     from eotts.scoring.verifiers import ClipVerifier, VERIFIERS
     from eotts.scoring.evaluators import ClipEval, PairwiseEval, InceptionFeatures, DinoFeatures
@@ -141,6 +145,38 @@ def score_images(*, tiles, image_path, ks, out_dir, subset, device, batch_size=3
             os.remove(part) if os.path.exists(part) else None
             del v
             torch.cuda.empty_cache() if device == "cuda" else None
+
+    for spec in vlm_passes:                  # Study 3: one file per (model, pass)
+        from eotts.study3.verifiers import component
+        model, pass_ = spec.split(":")
+        stem = component(model, pass_)
+        if done(stem):
+            continue
+        from eotts.scoring.vlm import QUESTIONS, VlmVerifier
+        from eotts.study3.verifiers import split_sentences
+        v = VlmVerifier(model, device)
+        t0 = time.time()
+
+        def one_tile(sl):                    # batch = the K samples of one tile, one caption
+            ims, cap = imgs(sl), captions[sl.start // K]
+            if pass_ in ("q1", "q2"):
+                r = v.score(ims, [cap] * len(ims), template=QUESTIONS[pass_], return_all=True)
+                return {k: x.numpy() for k, x in r.items()}
+            sents = split_sentences(cap)     # q3: the q1 question about each sentence in turn
+            ys, ns = [], []
+            for s_ in sents:
+                r = v.score(ims, [s_] * len(ims), template=QUESTIONS["q1"], return_all=True)
+                ys.append(r["yes"].numpy())
+                ns.append(r["no"].numpy())
+            ys, ns = np.stack(ys), np.stack(ns)
+            return {"yes_mean": ys.mean(0), "yes_min": ys.min(0), "no_mean": ns.mean(0),
+                    "n_sent": np.full(len(ims), len(sents), np.float32)}
+
+        arr, part = _resumable(sdir, stem, len(pairs), K, one_tile, ckpt_every=100)
+        save(stem, seconds=np.float64(time.time() - t0), **{k: a.reshape(T, K) for k, a in arr.items()})
+        os.remove(part) if os.path.exists(part) else None
+        del v
+        torch.cuda.empty_cache() if device == "cuda" else None
 
     for name, cls in (("inception", InceptionFeatures), ("dino", DinoFeatures)):
         if name in components and not done(name):

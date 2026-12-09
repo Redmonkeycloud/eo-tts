@@ -13,7 +13,11 @@ Protocol v2 (Study 2):
 V3 (VLM verifier; protocol v2, amendment 2), only after the choice of model is fixed:
     python scripts/06_score_bon.py --run S500_omega_base --components none --vlm v3_qwen3vl_4b
 
-Each component (verifiers, evaluators, inception, dino, vlm_<name>) is saved separately under
+Study 3 (protocol v3), scoring passes "model:pass" (eotts/study3/verifiers.py); normally run by
+scripts/22_run_study3.py:
+    python scripts/06_score_bon.py --run S500_omega_base --components none --vlm-pass internvl3_1b:q1
+
+Each component (verifiers, evaluators, inception, dino, vlm_<name>, vlm3_*) is saved separately under
 runs/bon/<run>/scores/ and skipped if present, so scoring resumes.
 """
 import argparse
@@ -38,6 +42,7 @@ ap.add_argument("--batch-size", type=int, default=32)
 ap.add_argument("--components", default="verifiers,evaluators,inception,dino",
                 help="comma list, or 'none' (e.g. to add only a VLM verifier to a scored run)")
 ap.add_argument("--vlm", action="append", default=[], help="VLM verifier(s) to add, see eotts/scoring/vlm.py")
+ap.add_argument("--vlm-pass", action="append", default=[], help="Study 3 scoring pass model:pass, e.g. internvl3_1b:q1")
 ap.add_argument("--limit-tiles", type=int, default=None, help="baseline anchor only: first N tiles (smoke test)")
 args = ap.parse_args()
 
@@ -61,5 +66,5 @@ score_images(tiles=tiles, image_path=image_path, ks=ks, out_dir=run_dir,
              subset=Git10MSubset(os.path.join(args.subset_root, s["split"])), device=device,
              batch_size=args.batch_size,
              components=() if args.components == "none" else tuple(args.components.split(",")),
-             vlms=tuple(args.vlm))
+             vlms=tuple(args.vlm), vlm_passes=tuple(args.vlm_pass))
 print(f"[score] done -> {run_dir}/scores")

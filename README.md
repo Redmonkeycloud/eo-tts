@@ -59,7 +59,9 @@ If you use this repository, please cite their work:
 | Study 2, Ω-B: Best-of-N on S500 and R2000, 3 primary verifiers + VLM verifier V3 | done ([results](docs/bon_v2_results.md#subsets-r2000-and-s500-interim-results)) |
 | V3: VLM verifier (InternVL3-2B, P("yes")), chosen on real tiles | done: best caption recognition of all verifiers ([amendment 2](docs/experiment_protocol_v2.md)) |
 | Study 2, Ω-B: Best-of-N on all 14,932 Git-Rand tiles (RFULL, 238,912 samples) | done: all 3 primary rules improve CLIP with FID unchanged; V3 lowers FID from 21.68 to 19.21 at N = 16 ([results](docs/bon_v2_results.md)) |
-| Search beyond Best-of-N at equal NFE (Rollover Budget Forcing, zero-order search, search over paths) | next |
+| Study 3 protocol: VLM prompts (4 variants) and VLMs below 1B parameters; zero-order search | part A fixed before any run ([protocol v3](docs/experiment_protocol_v3.md)); part B to follow as amendment 1 |
+| Study 3, part A: 4 VLMs × 4 prompt variants, on the Study 2 samples (no new generation) | code ready, to run |
+| Study 3, part B: zero-order search vs Best-of-N at equal NFE, S500, R2000 and RFULL | next |
 
 ## Baseline results
 
@@ -379,6 +381,16 @@ python scripts/17_examples_v2.py --set S500 R2000 RFULL                         
 Every step resumes after an interruption. Each sample has its own seed, derived from
 (split, tile, sample index), so a sample is identical however and whenever it is generated.
 
+Study 3, part A ([protocol v3](docs/experiment_protocol_v3.md)): VLM prompt variants and VLMs
+below 1B parameters, on the Study 2 samples. One command runs every step in order and resumes
+after any interruption (run it again); about 3 to 4 days on an RTX 3060:
+
+```powershell
+pip install num2words                                   # needed by the SmolVLM processor
+python scripts/22_run_study3.py --dry-run               # the steps, without running them
+python scripts/22_run_study3.py                         # -> results/study3/ (validity, <set>.json, report_<set>.md)
+```
+
 ## Layout
 
 ```
@@ -387,18 +399,20 @@ docs/baseline_reproduction.md   baseline results, metric definitions, gap analys
 docs/experiment_protocol.md     Best-of-N questions, tiles, verifiers, endpoints, statistics (pre-registered)
 docs/bon_results.md             Best-of-N results, anchors, interpretation, caveats (pilot, Study 1)
 docs/experiment_protocol_v2.md  Study 2: Ω-B on all of Git-Rand, FID + CLIP primary (pre-registered)
-docs/bon_v2_results.md          Study 2 results (interim: S500 and R2000), checks, caveats
+docs/bon_v2_results.md          Study 2 results (RFULL, R2000, S500), checks, caveats
+docs/experiment_protocol_v3.md  Study 3: VLM prompts and sizes (part A), zero-order search (part B)
 configs/subsets/                fixed evaluation tile lists and their representativeness statistics
 eotts/data/subsets.py           how the subsets are drawn and checked
 eotts/bon/                      Best-of-N: sets and seeds, generation, selection rules, analysis, report
-eotts/scoring/                  verifiers (V1, V2) and evaluators (E1-E5)
+eotts/scoring/                  verifiers (V1, V2, VLMs) and evaluators (E1-E5)
+eotts/study3/                   Study 3: prompt variants, scoring plan, analysis
 eotts/stats/                    KID from features, paired bootstrap, Holm
 results/                        result files of finished runs (images stay local)
 eotts/data/git10m_subset.py     exact local subset of Git-10M (shard math, verify, read)
 eotts/baselines/                paper-protocol baseline runner
 eotts/eval/kid.py               KID (extra metric for small subsets)
 eotts/provenance.py             code versions, environment, GPU, written into every result
-scripts/00..08                  the steps above, in order
+scripts/00..22                  the steps above, in order
 third_party/TerraDiT            upstream code, pinned, unmodified
 tests/                          subset builder, statistics and selection tests (no GPU, no network)
 ```
