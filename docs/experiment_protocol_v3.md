@@ -68,7 +68,9 @@ generated sample and no evaluator is used, so the choice cannot fit the endpoint
   question fixed) and, if it is P2 or P3, its best variant from A1.
 
 Each rule selects the sample with the highest score among the first N (N = 2, 4, 8, 16), on S500
-(held-out region), RFULL (all 14,932 Git-Rand tiles) and R2000 (the first 2,000 RFULL tiles).
+(held-out region), R2000 and RFULL (all 14,932 Git-Rand tiles). R2000 holds the same samples as
+the first 2,000 RFULL tiles; it is scored separately, before RFULL, so that Git-Rand results
+exist early.
 
 **Reproducibility check (stop rule).** InternVL3-2B with P1 is V3 recomputed. It must pick the
 same sample at N = 16 as the stored Study 2 V3 scores on at least 99 % of tiles. If it does not,
@@ -108,8 +110,8 @@ significant CLIP loss, or a significant CLIP gain without a significant FID incr
 python scripts/22_run_study3.py
 ```
 
-Runs everything in order, one step at a time: A1, then S500 scoring and analysis, then RFULL
-scoring, then the R2000 and RFULL analyses. Every step resumes where it stopped (checkpoints
+Runs everything in order, one step at a time: A1, then scoring and analysis of S500, R2000 and
+RFULL, in that order. Every step resumes where it stopped (checkpoints
 every 25 tiles in A1, every 100 tiles in scoring, every 50 FID resamples in the analysis) and
 skips finished work. After any interruption, run the same command again. Log:
 `runs/study3/runner.log`. Results: `results/study3/` (`validity.json`, `<set>.json`,
@@ -123,7 +125,7 @@ Expected time on the RTX 3060:
 | RFULL scoring, InternVL3-2B (q1 and q2 about 6 h each; q3 about 6 h per sentence) | about 35 h |
 | RFULL scoring, the three smaller models | about 10 h, more if A1 picks P2 or P3 for them |
 | RFULL analysis | about 8 h |
-| S500 and R2000 | a few hours |
+| S500 and R2000, scoring and analysis | about 10 h |
 
 About 3 to 4 days in all.
 

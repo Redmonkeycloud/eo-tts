@@ -7,8 +7,8 @@ Steps, in order (each one resumes where it stopped and skips what is finished):
   1. stage A1 on real tiles: every model × every pass  (scripts/20_vlm_prompt_validity.py)
      -> results/study3/validity.json, with the scoring plan fixed by the protocol rule
   2. S500: score the plan's passes, then analyse        (06_score_bon.py, 21_analyze_v3.py)
-  3. RFULL: score the plan's passes                     (06_score_bon.py)
-  4. R2000 (first 2,000 RFULL tiles) and RFULL: analyse (21_analyze_v3.py)
+  3. R2000: score the plan's passes, then analyse       (early results on Git-Rand)
+  4. RFULL: score the plan's passes, then analyse
 Stops at the first step that fails; nothing after it runs. Log: runs/study3/runner.log.
 """
 import argparse
@@ -68,7 +68,8 @@ analyze = lambda s: [py, os.path.join(ROOT, "scripts", "21_analyze_v3.py"), "--s
 
 step("S500 scoring", score("S500_omega_base"))
 step("S500 analysis", analyze("S500"))
-step("RFULL scoring", score("RFULL_omega_base"))
+step("R2000 scoring", score("R2000_omega_base"))
 step("R2000 analysis", analyze("R2000"))
+step("RFULL scoring", score("RFULL_omega_base"))
 step("RFULL analysis", analyze("RFULL"))
 log("Study 3 part A complete: results/study3/")

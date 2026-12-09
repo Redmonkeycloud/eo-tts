@@ -1,7 +1,7 @@
 """Study 3, part A analysis (docs/experiment_protocol_v3.md): VLM verifier rules, TerraDiT-Ω-B.
 
     python scripts/21_analyze_v3.py --set S500
-    python scripts/21_analyze_v3.py --set R2000      # the first 2,000 tiles of the RFULL scores
+    python scripts/21_analyze_v3.py --set R2000
     python scripts/21_analyze_v3.py --set RFULL
     python scripts/21_analyze_v3.py --set S500 --b-kid 20 --out runs/study3/analysis_smoke   # smoke test
 
@@ -49,10 +49,8 @@ if device == "none":
 t0 = time.time()
 log = lambda m: print(f"[v3 {args.set} {time.time() - t0:7.0f}s] {m}", flush=True)
 
-run = {"S500": "S500_omega_base", "R2000": "RFULL_omega_base", "RFULL": "RFULL_omega_base"}[args.set]
+run = f"{args.set}_omega_base"
 sc = load_scores(os.path.join(args.runs_root, run))
-if args.set == "R2000":                     # R2000 = the first 2,000 tiles of RFULL, same samples
-    sc = {k: (v[:2000] if v.ndim and v.shape[0] == 14932 else v) for k, v in sc.items()}
 v3_key = f"vlm_{V3_MODEL}.samples"
 if v3_key not in sc:
     sys.exit(f"{run}: no Study 2 V3 scores ({v3_key})")
