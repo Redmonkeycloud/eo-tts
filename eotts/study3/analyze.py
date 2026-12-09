@@ -22,6 +22,7 @@ import numpy as np
 from eotts.bon.analyze import FEATURES, PER_IMAGE, B_KID, B_MEAN, SEED_KID, SEED_MEAN, _real_term
 from eotts.bon.select import best_of, take
 from eotts.bon.sets import N_VALUES
+from eotts.npzio import load_npz, save_npz_atomic
 from eotts.stats.bootstrap import holm, paired_mean_diff, summarize, tile_weights
 from eotts.stats.fid import fid_resampled
 from eotts.stats.kid import resampled_mmd2_parts
@@ -47,7 +48,7 @@ def fid_resampled_resumable(fakes: dict, real: np.ndarray, weights: np.ndarray, 
     done = 0
     path = os.path.join(cache, f"fid_{digest}.npz") if cache else None
     if path and os.path.exists(path):
-        z = np.load(path)
+        z = load_npz(path)
         done = int(z["__done"])
         for k in names:
             out[k][:done] = z[k][:done]
@@ -60,8 +61,7 @@ def fid_resampled_resumable(fakes: dict, real: np.ndarray, weights: np.ndarray, 
             out[k][start:stop] = r[k]
         if path:
             os.makedirs(cache, exist_ok=True)
-            np.savez(path + ".tmp.npz", __done=stop, **out)
-            os.replace(path + ".tmp.npz", path)
+            save_npz_atomic(path, __done=stop, **out)
         if progress:
             progress(f"fid resample {stop}/{len(weights)}")
     return out

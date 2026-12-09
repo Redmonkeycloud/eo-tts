@@ -28,6 +28,7 @@ import torch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from eotts.bon.sets import load_set
 from eotts.data.git10m_subset import Git10MSubset
+from eotts.npzio import load_npz, save_npz_atomic
 from eotts.provenance import REPO_ROOT, provenance
 from eotts.scoring.vlm import QUESTIONS, VLMS, VlmVerifier
 from eotts.stats.bootstrap import summarize, tile_weights
@@ -96,7 +97,7 @@ def run_pass(v, model, pass_):
     keys = ("yes", "no", "yes_any", "no_any") if pass_ != "q3" else ("yes_mean", "yes_min", "no_mean", "n_sent")
     arrays, start = {k: np.zeros(shape) for k in keys}, 0
     if os.path.exists(part):
-        z = np.load(part)
+        z = load_npz(part)                   # read and closed: Windows cannot replace an open file
         start, arrays = int(z["__done"]), {k: z[k] for k in keys}
         print(f"[A1] {model} {pass_}: resuming at tile {start}")
     t0, n0 = time.time(), start
@@ -116,8 +117,7 @@ def run_pass(v, model, pass_):
                 arrays["yes_mean"][i, j], arrays["yes_min"][i, j] = np.mean(ys), np.min(ys)
                 arrays["no_mean"][i, j], arrays["n_sent"][i, j] = np.mean(ns), len(ys)
         if (i + 1) % 25 == 0 or i + 1 == len(tiles):
-            np.savez(part + ".tmp.npz", __done=i + 1, **arrays)
-            os.replace(part + ".tmp.npz", part)
+            save_npz_atomic(part, __done=i + 1, **arrays)
             print(f"[A1] {model} {pass_}: {i + 1}/{len(tiles)} tiles, "
                   f"{(time.time() - t0) / (i + 1 - n0):.1f} s/tile", flush=True)
     return arrays, (time.time() - t0) / max(1, (len(tiles) - n0) * shape[1])

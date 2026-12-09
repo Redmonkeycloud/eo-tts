@@ -20,6 +20,7 @@ import numpy as np
 from PIL import Image
 from tqdm.auto import tqdm
 
+from eotts.npzio import load_npz, save_npz_atomic
 from eotts.provenance import provenance
 
 
@@ -33,17 +34,15 @@ def _resumable(sdir, tag, n, batch_size, compute, ckpt_every=200):
     part = os.path.join(sdir, tag + ".partial.npz")
     arrays, start = {}, 0
     if os.path.exists(part):
-        z = np.load(part)
+        z = load_npz(part)                       # read and closed: Windows cannot replace an open file
         if int(z["__n"]) != n or int(z["__batch"]) != batch_size:
             raise ValueError(f"{part} was written for n={int(z['__n'])}, batch={int(z['__batch'])}")
         start = int(z["__done"])
-        arrays = {k: z[k] for k in z.files if not k.startswith("__")}
+        arrays = {k: v for k, v in z.items() if not k.startswith("__")}
         print(f"[score] {tag}: resuming at item {start}/{n}")
 
     def checkpoint(done):
-        tmp = part + ".tmp.npz"
-        np.savez(tmp, __done=done, __n=n, __batch=batch_size, **arrays)
-        os.replace(tmp, part)
+        save_npz_atomic(part, __done=done, __n=n, __batch=batch_size, **arrays)
 
     batches = [sl for sl in _batches(n, batch_size) if sl.start >= start]
     for b, sl in enumerate(tqdm(batches, desc=tag, initial=start // batch_size,
@@ -194,7 +193,6 @@ def load_scores(out_dir) -> dict:
     out = {}
     for f in sorted(os.listdir(sdir)):
         if f.endswith(".npz") and ".partial" not in f:
-            z = np.load(os.path.join(sdir, f))
-            for k in z.files:
-                out[f"{f[:-4]}.{k}"] = z[k]
+            for k, v in load_npz(os.path.join(sdir, f)).items():
+                out[f"{f[:-4]}.{k}"] = v
     return out

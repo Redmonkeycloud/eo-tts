@@ -123,3 +123,26 @@ def test_analysis_runs_and_fid_resume(tmp_path):
     resumed = an.fid_resampled_resumable(fakes, sc["inception.gt"], w, cache, "y")
     for k in fakes:
         assert np.allclose(resumed[k], full[k]) and np.allclose(part[k], full[k][:60])
+
+
+def test_checkpoint_resume_rewrites(tmp_path):
+    """Resume from a checkpoint, then checkpoint again over the same file (failed on Windows when
+    the loaded .npz was left open)."""
+    from eotts.npzio import load_npz, save_npz_atomic
+    from eotts.scoring.score_run import _resumable
+    calls = []
+
+    def compute(sl):
+        calls.append(sl.start)
+        if len(calls) == 3 and not os.path.exists(tmp_path / "stop"):
+            open(tmp_path / "stop", "w").close()
+            raise KeyboardInterrupt
+        return {"s": np.arange(sl.start, sl.stop, dtype=np.float32)}
+
+    with pytest.raises(KeyboardInterrupt):
+        _resumable(str(tmp_path), "x", 10, 2, compute, ckpt_every=1)
+    assert int(load_npz(str(tmp_path / "x.partial.npz"))["__done"]) == 4
+    arr, part = _resumable(str(tmp_path), "x", 10, 2, compute, ckpt_every=1)
+    assert np.array_equal(arr["s"], np.arange(10)) and calls[3] == 4
+    save_npz_atomic(part, a=np.ones(2))
+    assert load_npz(part)["a"].tolist() == [1, 1]
