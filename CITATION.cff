@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: "If you use this repository, its code, protocols or results, please cite it as below, and cite the TerraDiT papers it builds on (see README)."
+title: "EO-TTS: Test-Time Scaling for Earth Observation Generative Models"
+type: software
+authors:
+  - family-names: Plessias
+    given-names: George
+repository-code: "https://github.com/Redmonkeycloud/eo-tts"
+url: "https://github.com/Redmonkeycloud/eo-tts"
+abstract: >-
+  Inference-only test-time scaling for satellite image diffusion transformers (TerraDiT-Ω):
+  Best-of-N and zero-order search over the initial noise, guided by remote-sensing and
+  vision-language verifiers, with pre-registered protocols and paired bootstrap statistics.
+  MSc thesis code, MSc in Artificial Intelligence, University of Piraeus and NCSR "Demokritos";
+  supervisor Ioannis Kakogeorgiou.
+keywords:
+  - test-time scaling
+  - diffusion models
+  - satellite imagery
+  - earth observation
+  - best-of-N
+  - verifiers
+version: "0.1.0"
+date-released: "2026-12-10"
+references:
+  - type: conference-paper
+    title: "TerraDiT-Ω: Unified Spatial Control for Satellite Image Synthesis with Any Geospatial Primitive"
+    authors:
+      - family-names: Wei
+        given-names: Brian
+      - family-names: Sastry
+        given-names: Srikumar
+      - family-names: Cher
+        given-names: Daniel
+      - family-names: Xing
+        given-names: Eric
+      - family-names: Jacobs
+        given-names: Nathan
+    collection-title: "European Conference on Computer Vision"
+    year: 2026
+  - type: article
+    title: "TerraDiT: Point-Conditioned Diffusion Transformer for Satellite Image Synthesis"
+    authors:
+      - family-names: Sastry
+        given-names: Srikumar
+      - family-names: Cher
+        given-names: Daniel
+      - family-names: Wei
+        given-names: Brian
+      - family-names: Dhakal
+        given-names: Aayush
+      - family-names: Khanal
+        given-names: Subash
+      - family-names: Gupta
+        given-names: Dev
+      - family-names: Jacobs
+        given-names: Nathan
+    journal: "arXiv:2603.02172"
+    year: 2026

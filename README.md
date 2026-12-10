@@ -9,12 +9,12 @@ MSc thesis, MSc in Artificial Intelligence, University of Piraeus and NCSR "Demo
 *TerraDiT-Ω-XL, 100 Euler steps, same tiles and noise: fp32 (top) vs bf16 autocast (bottom). Mean PSNR 54.2 dB; bf16 is 1.7× faster on an RTX 3060 (6.3 vs 10.8 s per image).*
 
 **EO-TTS** studies test-time scaling for Earth observation diffusion transformers: inference-only search
-(Best-of-N, then particle-based search with Rollover Budget Forcing) over pretrained
-satellite image generators, guided by remote-sensing verifiers.
+(Best-of-N, then zero-order search over the initial noise) over pretrained satellite image
+generators, guided by remote-sensing and vision-language verifiers.
 
 ## Base model
 
-All experiments build on **TerraDiT-Ω-XL** by Wei, Sastry, Cher, Xing and Jacobs
+All experiments build on **TerraDiT-Ω** (XL in the pilot, B from Study 2 on) by Wei, Sastry, Cher, Xing and Jacobs
 (Multimodal Vision Research Lab, Washington University in St. Louis). Their code is pinned
 here as a git submodule at commit `8d90f0d` and used unmodified.
 
@@ -27,7 +27,22 @@ here as a git submodule at commit `8d90f0d` and used unmodified.
 | Derived data and test splits | [huggingface.co/datasets/MVRL/TerraDiT-data](https://huggingface.co/datasets/MVRL/TerraDiT-data) |
 | Imagery (Git-10M) | [huggingface.co/datasets/lcybuaa/Git-10M](https://huggingface.co/datasets/lcybuaa/Git-10M) |
 
-If you use this repository, please cite their work:
+## Citation
+
+If you use this repository, its code, protocols or results, please cite it:
+
+```bibtex
+@misc{plessias2026eotts,
+  title        = {{EO-TTS}: Test-Time Scaling for Earth Observation Generative Models},
+  author       = {Plessias, George},
+  year         = {2026},
+  howpublished = {\url{https://github.com/Redmonkeycloud/eo-tts}},
+  note         = {MSc thesis code, MSc in Artificial Intelligence, University of Piraeus and NCSR "Demokritos". Supervisor: Ioannis Kakogeorgiou}
+}
+```
+
+GitHub's "Cite this repository" button gives the same reference ([CITATION.cff](CITATION.cff)).
+Please also cite the TerraDiT work that this repository builds on:
 
 ```bibtex
 @inproceedings{wei2026terraditomega,
@@ -394,6 +409,7 @@ python scripts/22_run_study3.py                         # -> results/study3/ (va
 ## Layout
 
 ```
+CITATION.cff                    how to cite this repository (GitHub "Cite this repository")
 configs/paper_targets.json      paper numbers we compare against
 docs/baseline_reproduction.md   baseline results, metric definitions, gap analysis
 docs/experiment_protocol.md     Best-of-N questions, tiles, verifiers, endpoints, statistics (pre-registered)
