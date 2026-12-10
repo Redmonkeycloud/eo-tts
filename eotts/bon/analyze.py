@@ -260,5 +260,5 @@ def psnr_same_noise(paths_a, paths_b) -> dict:
 
 
 def save(obj, path):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    json.dump(obj, open(path, "w", encoding="utf-8"), indent=1)
+    from eotts.npzio import save_json_atomic
+    save_json_atomic(obj, path)

@@ -146,3 +146,20 @@ def test_checkpoint_resume_rewrites(tmp_path):
     assert np.array_equal(arr["s"], np.arange(10)) and calls[3] == 4
     save_npz_atomic(part, a=np.ones(2))
     assert load_npz(part)["a"].tolist() == [1, 1]
+
+
+def test_quarantine_broken(tmp_path):
+    from eotts.npzio import load_npz, quarantine_broken, save_json_atomic, save_npz_atomic
+    save_npz_atomic(str(tmp_path / "vlm3_ok.npz"), a=np.arange(5))
+    save_npz_atomic(str(tmp_path / "vlm3_cut.npz"), a=np.arange(100000))
+    raw = open(tmp_path / "vlm3_cut.npz", "rb").read()
+    open(tmp_path / "vlm3_cut.npz", "wb").write(raw[: len(raw) // 2])          # a power cut mid-write
+    save_json_atomic({"x": 1}, str(tmp_path / "r.json"))
+    open(tmp_path / "bad.json", "w").write('{"x": ')
+    open(tmp_path / "vlm3_y.npz.tmp.npz", "w").write("junk")
+    open(tmp_path / "other.npz", "w").write("not checked")
+    moved = quarantine_broken([str(tmp_path)], log=lambda m: None,
+                              only=lambda f: f.startswith("vlm3_") or f.endswith(".json"))
+    assert sorted(os.path.basename(m) for m in moved) == ["bad.json", "vlm3_cut.npz"]
+    assert os.path.exists(tmp_path / "vlm3_cut.npz.broken") and not os.path.exists(tmp_path / "vlm3_y.npz.tmp.npz")
+    assert load_npz(str(tmp_path / "vlm3_ok.npz"))["a"].sum() == 10 and os.path.exists(tmp_path / "other.npz")

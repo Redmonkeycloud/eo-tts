@@ -52,6 +52,15 @@ try:                                        # the SmolVLM processor needs it; fa
 except ImportError:
     sys.exit("pip install num2words   (needed by the SmolVLM processor), then run again")
 
+# after a power cut: a file cut short cannot be read; move it aside so its step redoes it
+from eotts.npzio import quarantine_broken
+if not args.dry_run:
+    moved = quarantine_broken([os.path.join("runs", "study3"), os.path.join(ROOT, "results", "study3")], log)
+    moved += quarantine_broken([os.path.join("runs", "bon", r, "scores") for r in      # Study 3 files only
+                                ("S500_omega_base", "R2000_omega_base", "RFULL_omega_base")], log,
+                               only=lambda f: f.startswith("vlm3_") or f.endswith(".json"))
+    log(f"file check: {len(moved)} unreadable file(s) moved aside")
+
 py = sys.executable
 step("A1 validity on real tiles", [py, os.path.join(ROOT, "scripts", "20_vlm_prompt_validity.py")])
 if args.dry_run and not os.path.exists(VALIDITY):

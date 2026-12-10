@@ -82,8 +82,8 @@ def score_images(*, tiles, image_path, ks, out_dir, subset, device, batch_size=3
     caps_of = lambda sl: [captions[i // K] for i in range(sl.start, sl.stop)]
     meta = {"tiles": [t["img_name"] for t in tiles], "ks": list(ks)}
 
-    def save(name, **arrays):
-        np.savez(os.path.join(sdir, name + ".npz"), **arrays)
+    def save(name, **arrays):                 # atomic: a power cut never leaves half a file
+        save_npz_atomic(os.path.join(sdir, name + ".npz"), **arrays)
         log = os.path.join(sdir, "scoring_log.json")
         entries = json.load(open(log, encoding="utf-8")) if os.path.exists(log) else []
         entries.append({"component": name, "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -192,7 +192,7 @@ def load_scores(out_dir) -> dict:
     sdir = os.path.join(out_dir, "scores")
     out = {}
     for f in sorted(os.listdir(sdir)):
-        if f.endswith(".npz") and ".partial" not in f:
+        if f.endswith(".npz") and ".partial" not in f and ".tmp" not in f:
             for k, v in load_npz(os.path.join(sdir, f)).items():
                 out[f"{f[:-4]}.{k}"] = v
     return out

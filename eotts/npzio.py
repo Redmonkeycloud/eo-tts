@@ -22,7 +22,14 @@ def load_npz(path: str) -> dict:
 def save_npz_atomic(path: str, retries: int = 20, wait: float = 0.5, **arrays) -> None:
     """Write to <path>.tmp.npz, then replace <path> in one step (retried if the file is held)."""
     tmp = path + ".tmp.npz"
-    np.savez(tmp, **arrays)
+    with open(tmp, "wb") as f:
+        np.savez(f, **arrays)
+        f.flush()
+        os.fsync(f.fileno())                   # on disk before it replaces the old file
+    _replace(tmp, path, retries, wait)
+
+
+def _replace(tmp: str, path: str, retries: int = 20, wait: float = 0.5) -> None:
     for i in range(retries):
         try:
             os.replace(tmp, path)
@@ -31,3 +38,60 @@ def save_npz_atomic(path: str, retries: int = 20, wait: float = 0.5, **arrays) -
             if i == retries - 1:
                 raise
             time.sleep(wait)
+
+
+def save_json_atomic(obj, path: str, indent: int = 1) -> None:
+    """Write JSON to <path>.tmp, then replace <path> in one step: a power cut leaves the old file
+    or the new one, never half a file."""
+    import json
+    d = os.path.dirname(path)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=indent)
+        f.flush()
+        os.fsync(f.fileno())
+    _replace(tmp, path)
+
+
+def check_npz(path: str) -> bool:
+    """True if every array of the .npz can be read (a file cut short by a power cut cannot)."""
+    try:
+        load_npz(path)
+        return True
+    except Exception:
+        return False
+
+
+def quarantine_broken(roots, log=print, only=None) -> list[str]:
+    """Move every unreadable .npz / .json under `roots` to <name>.broken, so the step that wrote it
+    redoes that piece. only(filename) -> bool limits which files are checked. Returns the moved
+    paths."""
+    import json
+    moved = []
+    for root in roots:
+        if not os.path.isdir(root):
+            continue
+        for d, _, files in os.walk(root):
+            for f in files:
+                p = os.path.join(d, f)
+                if only is not None and not only(f):
+                    continue
+                if f.endswith(".tmp.npz") or f.endswith(".json.tmp"):
+                    os.remove(p)                       # an unfinished write; the original is intact
+                    continue
+                ok = True
+                if f.endswith(".npz"):
+                    ok = check_npz(p)
+                elif f.endswith(".json"):
+                    try:
+                        with open(p, encoding="utf-8") as fh:
+                            json.load(fh)
+                    except Exception:
+                        ok = False
+                if not ok:
+                    os.replace(p, p + ".broken")
+                    moved.append(p)
+                    log(f"[check] unreadable, moved aside and to be redone: {p}")
+    return moved

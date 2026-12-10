@@ -28,7 +28,7 @@ import torch
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from eotts.bon.sets import load_set
 from eotts.data.git10m_subset import Git10MSubset
-from eotts.npzio import load_npz, save_npz_atomic
+from eotts.npzio import load_npz, save_json_atomic, save_npz_atomic
 from eotts.provenance import REPO_ROOT, provenance
 from eotts.scoring.vlm import QUESTIONS, VLMS, VlmVerifier
 from eotts.stats.bootstrap import summarize, tile_weights
@@ -87,7 +87,7 @@ def summary(scores):
 
 def save():
     res["provenance"] = provenance()
-    json.dump(res, open(path, "w", encoding="utf-8"), indent=1)
+    save_json_atomic(res, path)
 
 
 def run_pass(v, model, pass_):
