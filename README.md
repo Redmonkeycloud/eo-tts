@@ -410,6 +410,7 @@ python scripts/22_run_study3.py                         # -> results/study3/ (va
 
 ```
 CITATION.cff                    how to cite this repository (GitHub "Cite this repository")
+LICENSE, NOTICE                 Apache-2.0 for the code; what covers docs, results and figures
 configs/paper_targets.json      paper numbers we compare against
 docs/baseline_reproduction.md   baseline results, metric definitions, gap analysis
 docs/experiment_protocol.md     Best-of-N questions, tiles, verifiers, endpoints, statistics (pre-registered)
@@ -433,8 +434,17 @@ third_party/TerraDiT            upstream code, pinned, unmodified
 tests/                          subset builder, statistics and selection tests (no GPU, no network)
 ```
 
-## Licences
+## License
 
-Code licence for this repo: to be decided. TerraDiT code is Apache-2.0; its weights are CC-BY-NC-4.0 and Git-10M imagery
-is CC-BY-NC-ND-4.0, so this work is non-commercial research only. Git-10M data is never
-redistributed by this repo; it is downloaded from the original repository.
+- **Code** (`eotts/`, `scripts/`, `tests/`, `configs/`): [Apache License 2.0](LICENSE).
+- **Documentation, protocols and numerical results** (`README.md`, `docs/*.md`, `results/`):
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); please cite as above.
+- **Figures** (`docs/assets/`): not covered by either. They contain real Git-10M tiles
+  (CC BY-NC-ND 4.0) and images generated with the TerraDiT weights (CC BY-NC 4.0), so they are
+  for non-commercial use only, with attribution.
+- **Not distributed here, under their own licenses:** TerraDiT code (Apache-2.0, submodule),
+  TerraDiT weights (CC BY-NC 4.0), TerraDiT derived data (ODbL) and Git-10M imagery
+  (CC BY-NC-ND 4.0), all downloaded from their original repositories. Because the weights and
+  the imagery are non-commercial, the experiments here are non-commercial research.
+
+Details: [NOTICE](NOTICE).

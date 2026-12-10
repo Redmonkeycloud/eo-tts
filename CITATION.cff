@@ -23,6 +23,7 @@ keywords:
   - best-of-N
   - verifiers
 version: "0.1.0"
+license: Apache-2.0
 date-released: "2026-12-10"
 references:
   - type: conference-paper

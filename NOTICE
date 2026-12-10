@@ -1,0 +1,33 @@
+EO-TTS: Test-Time Scaling for Earth Observation Generative Models
+Copyright 2026 George Plessias
+
+This product includes software developed by George Plessias as MSc thesis work
+(MSc in Artificial Intelligence, University of Piraeus and NCSR "Demokritos"),
+supervised by Ioannis Kakogeorgiou. Source: https://github.com/Redmonkeycloud/eo-tts
+
+Licensing of the contents of this repository
+--------------------------------------------
+
+1. Source code (eotts/, scripts/, tests/, configs/ and the build files):
+   Apache License 2.0, see LICENSE.
+
+2. Documentation, protocols and numerical results (README.md, docs/*.md, results/):
+   Creative Commons Attribution 4.0 International (CC BY 4.0),
+   https://creativecommons.org/licenses/by/4.0/ . Please cite as in README.md / CITATION.cff.
+
+3. Figures (docs/assets/): NOT covered by 1 or 2. They contain third-party material:
+   - real satellite tiles from Git-10M (https://huggingface.co/datasets/lcybuaa/Git-10M),
+     licensed CC BY-NC-ND 4.0;
+   - images generated with the TerraDiT weights (https://huggingface.co/MVRL/TerraDiT),
+     licensed CC BY-NC 4.0.
+   The figures may be used for non-commercial purposes only, with attribution to Git-10M,
+   TerraDiT and this repository, under the terms of those licenses.
+
+Third-party code and data not distributed here
+----------------------------------------------
+
+- third_party/TerraDiT: git submodule of https://github.com/mvrl/TerraDiT (Apache License 2.0),
+  pinned and unmodified; it keeps its own license.
+- TerraDiT weights (CC BY-NC 4.0), TerraDiT derived data (ODbL) and Git-10M imagery
+  (CC BY-NC-ND 4.0) are downloaded by the scripts at run time and are not part of this
+  repository; their use is governed by their own licenses.
