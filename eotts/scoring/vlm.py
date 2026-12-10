@@ -30,7 +30,20 @@ crops (1,149 tokens) that contain no extra detail.
 """
 from __future__ import annotations
 
+import logging
+
 import torch
+
+class _DropKwargsNotice(logging.Filter):
+    """transformers warns on every chat-template call that its own template kwargs are "not in
+    processor_kwargs" (SmolVLM: 16 lines per tile). With tokenize=False the processor is not
+    called there, so nothing is ignored; the lines only flood the console."""
+
+    def filter(self, record):
+        return "have to be in `processor_kwargs`" not in record.getMessage()
+
+
+logging.getLogger("transformers.processing_utils").addFilter(_DropKwargsNotice())
 
 QUESTION = 'Does this figure show "{}"? Please answer yes or no.'
 ANSWER = "Yes"
@@ -98,11 +111,13 @@ class VlmVerifier:
         return sorted(ids)
 
     def prompts(self, captions, template=QUESTION):
-        msgs = [[{"role": "user", "content": [{"type": "image"},
-                                              {"type": "text", "text": template.format(c)}]}]
-                for c in captions]
-        return [self.processor.apply_chat_template(m, add_generation_prompt=True, tokenize=False)
-                for m in msgs]
+        out, done = [], {}
+        for c in captions:                   # a batch is usually one caption for K images
+            if c not in done:
+                m = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": template.format(c)}]}]
+                done[c] = self.processor.apply_chat_template(m, add_generation_prompt=True, tokenize=False)
+            out.append(done[c])
+        return out
 
     @torch.no_grad()
     def score(self, images, captions, return_no=False, template=QUESTION, return_all=False):
