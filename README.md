@@ -34,10 +34,10 @@ If you use this repository, its code, protocols or results, please cite it:
 ```bibtex
 @misc{plessias2026eotts,
   title        = {{EO-TTS}: Test-Time Scaling for Earth Observation Generative Models},
-  author       = {Plessias, George},
+  author       = {Plessias, George and Kakogeorgiou, Ioannis},
   year         = {2026},
   howpublished = {\url{https://github.com/Redmonkeycloud/eo-tts}},
-  note         = {MSc thesis code, MSc in Artificial Intelligence, University of Piraeus and NCSR "Demokritos". Supervisor: Ioannis Kakogeorgiou}
+  note         = {MSc thesis code, MSc in Artificial Intelligence, University of Piraeus and NCSR "Demokritos"}
 }
 ```
 

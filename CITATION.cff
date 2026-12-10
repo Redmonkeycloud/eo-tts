@@ -5,14 +5,16 @@ type: software
 authors:
   - family-names: Plessias
     given-names: George
+  - family-names: Kakogeorgiou
+    given-names: Ioannis
 repository-code: "https://github.com/Redmonkeycloud/eo-tts"
 url: "https://github.com/Redmonkeycloud/eo-tts"
 abstract: >-
   Inference-only test-time scaling for satellite image diffusion transformers (TerraDiT-Ω):
   Best-of-N and zero-order search over the initial noise, guided by remote-sensing and
   vision-language verifiers, with pre-registered protocols and paired bootstrap statistics.
-  MSc thesis code, MSc in Artificial Intelligence, University of Piraeus and NCSR "Demokritos";
-  supervisor Ioannis Kakogeorgiou.
+  MSc thesis code (George Plessias, supervised by Ioannis Kakogeorgiou), MSc in Artificial
+  Intelligence, University of Piraeus and NCSR "Demokritos".
 keywords:
   - test-time scaling
   - diffusion models
