@@ -75,7 +75,7 @@ Please also cite the TerraDiT work that this repository builds on:
 | V3: VLM verifier (InternVL3-2B, P("yes")), chosen on real tiles | done: best caption recognition of all verifiers ([amendment 2](docs/experiment_protocol_v2.md)) |
 | Study 2, Ω-B: Best-of-N on all 14,932 Git-Rand tiles (RFULL, 238,912 samples) | done: all 3 primary rules improve CLIP with FID unchanged; V3 lowers FID from 21.68 to 19.21 at N = 16 ([results](docs/bon_v2_results.md)) |
 | Study 3 protocol: VLM prompts (4 variants) and VLMs below 1B parameters; zero-order search | part A fixed before any run ([protocol v3](docs/experiment_protocol_v3.md)); part B to follow as amendment 1 |
-| Study 3, part A: 4 VLMs × 4 prompt variants, on the Study 2 samples (no new generation) | code ready, to run |
+| Study 3, part A: 4 VLMs × 4 prompt variants, on the Study 2 samples (no new generation) | S500 and R2000 done, RFULL running ([interim results](docs/study3_results.md)) |
 | Study 3, part B: zero-order search vs Best-of-N at equal NFE, S500, R2000 and RFULL | next |
 
 ## Baseline results
@@ -309,6 +309,34 @@ Differences between the paper's stated protocol and the released code, recorded 
   cosine. Results carry both `clip_score` and `clip_cos`.
 - **sFID:** in the paper, not computed by the repo; not reported here.
 - **KID:** not in the paper; added because it is unbiased on small subsets (Best-of-N).
+
+## Study 3, part A: VLM prompts and VLMs below 1B (interim: R2000 and S500)
+
+Four VLM verifiers asked four ways (P1 = the VQAScore question used by V3; P2 = names a
+satellite image; P3 = one question per caption sentence; P4 = log-odds of yes over no), as
+Best-of-N verifiers on the Study 2 samples ([protocol v3](docs/experiment_protocol_v3.md),
+[results](docs/study3_results.md), every value in
+[results/study3/tables.md](results/study3/tables.md)). RFULL is being scored.
+
+R2000, N = 16 (average single draw: CLIP 0.2834, FID 39.70, KID-DINOv2 ×10³ 1188.2):
+
+| Verifier | Parameters | Real tiles: share of wrong captions ranked above the right one ↓ | CLIP ↑ | FID ↓ | KID-DINOv2 ×10³ ↓ |
+| --- | --- | --- | --- | --- | --- |
+| InternVL3-2B, P1 (= V3) | 2.1B | 0.022 | 0.2897 | 36.94 | 1024.3 |
+| InternVL3-2B, P2 | 2.1B | 0.024 | 0.2892 | 37.15 | 1029.3 |
+| InternVL3-2B, P3 | 2.1B | 0.034 | 0.2879 | 38.15 | 1061.4 |
+| InternVL3-2B, P4 | 2.1B | 0.022 | 0.2897 | 36.91 | 1023.8 |
+| InternVL3-1B, P4 | 0.94B | 0.047 | 0.2888 | 37.23 | 1036.6 |
+| SmolVLM2-500M, P3 | 0.51B | 0.228 | 0.2851 | 38.72 | 1141.5 |
+| SmolVLM2-256M, P3 | 0.26B | 0.359 | 0.2835 | 38.90 | 1127.0 |
+
+So far:
+- **Prompt:** the way the question is worded hardly matters (P2 and P4 are not significantly
+  different from V3), but asking one sentence at a time (P3) is significantly worse.
+- **Size:** InternVL3-1B keeps most of V3's gain and is not significantly worse on FID. The
+  SmolVLM2 models barely help and are significantly worse than V3 on CLIP and FID.
+- **Real tiles:** how well a VLM recognises the right caption on real tiles predicts how good a
+  verifier it is.
 
 ## Setup (Windows 11, NVIDIA GPU)
 
