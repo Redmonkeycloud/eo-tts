@@ -1,0 +1,738 @@
+{
+ "set": "R2000",
+ "tiles": 500,
+ "distractors": 20,
+ "seed": 2027,
+ "passes": {
+  "q1": "whole caption, Does this figure show \"{}\"? Please answer yes or no.",
+  "q2": "whole caption, Does this satellite image show \"{}\"? Please answer yes or no.",
+  "q3": "one sentence at a time, Does this figure show \"{}\"? Please answer yes or no."
+ },
+ "prompts": {
+  "P1": {
+   "pass": "q1",
+   "score": "P(yes), VQAScore question"
+  },
+  "P2": {
+   "pass": "q2",
+   "score": "P(yes), satellite-image question"
+  },
+  "P3": {
+   "pass": "q3",
+   "score": "mean P(yes) over the caption's sentences"
+  },
+  "P4": {
+   "pass": "q1",
+   "score": "log P(yes) \u2212 log P(no)"
+  }
+ },
+ "measure": "share of distractor captions scoring above the own caption (0 = own first, 0.5 = chance); top1 = own caption scores highest",
+ "choice_rule": "best prompt of a model = lowest mean share; ties: lower prompt number (protocol v3)",
+ "models": {
+  "v3_internvl3_2b": {
+   "repo": "OpenGVLab/InternVL3-2B-hf",
+   "revision": "cb57a075cb75a2e6d1b668b128d48bb00ae321d2",
+   "label": "InternVL3-2B",
+   "passes": {
+    "q1": {
+     "seconds_per_pair": 0.12439120041696648,
+     "p_yes_plus_no_mean": 0.9997561193120531,
+     "p_yes_any_plus_no_any_mean": 0.9997786172137667,
+     "p_yes_own_mean": 0.9786999161719286,
+     "p_yes_distractor_mean": 0.30067863278968054,
+     "diagnostic_any_spelling": {
+      "share_above_own": {
+       "estimate": 0.021900000000000003,
+       "ci_low": 0.0165,
+       "ci_high": 0.0283,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.772,
+       "ci_low": 0.736,
+       "ci_high": 0.808,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    },
+    "q2": {
+     "seconds_per_pair": 0.12417419644764492,
+     "p_yes_plus_no_mean": 0.9997093678411543,
+     "p_yes_any_plus_no_any_mean": 0.9997299238492581,
+     "p_yes_own_mean": 0.984645680501184,
+     "p_yes_distractor_mean": 0.3111433540679469,
+     "diagnostic_any_spelling": {
+      "share_above_own": {
+       "estimate": 0.0239,
+       "ci_low": 0.018297499999999998,
+       "ci_high": 0.0306,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.76,
+       "ci_low": 0.724,
+       "ci_high": 0.796,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    },
+    "q3": {
+     "seconds_per_pair": 0.417236447652181,
+     "sentences_mean": 3.4384761904761905,
+     "diagnostic_min_over_sentences": {
+      "share_above_own": {
+       "estimate": 0.0432,
+       "ci_low": 0.03549749999999998,
+       "ci_high": 0.05119999999999999,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.626,
+       "ci_low": 0.582,
+       "ci_high": 0.668,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    }
+   },
+   "prompts": {
+    "P1": {
+     "share_above_own": {
+      "estimate": 0.0221,
+      "ci_low": 0.016700000000000003,
+      "ci_high": 0.028402499999999997,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.768,
+      "ci_low": 0.732,
+      "ci_high": 0.804,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P4": {
+     "share_above_own": {
+      "estimate": 0.0221,
+      "ci_low": 0.0166,
+      "ci_high": 0.028502499999999997,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.768,
+      "ci_low": 0.73195,
+      "ci_high": 0.804,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P2": {
+     "share_above_own": {
+      "estimate": 0.024,
+      "ci_low": 0.018400000000000003,
+      "ci_high": 0.030699999999999998,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.758,
+      "ci_low": 0.722,
+      "ci_high": 0.794,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P3": {
+     "share_above_own": {
+      "estimate": 0.0342,
+      "ci_low": 0.027697499999999983,
+      "ci_high": 0.04119999999999999,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.678,
+      "ci_low": 0.636,
+      "ci_high": 0.72,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    }
+   },
+   "answer_tokens": {
+    "yes": "Yes",
+    "no": "No"
+   }
+  },
+  "internvl3_1b": {
+   "repo": "OpenGVLab/InternVL3-1B-hf",
+   "revision": "014c0583a0d4bedf29fbe2dbff4f865eb998e171",
+   "label": "InternVL3-1B",
+   "passes": {
+    "q1": {
+     "seconds_per_pair": 0.09756349788393293,
+     "p_yes_plus_no_mean": 0.9979717869827035,
+     "p_yes_any_plus_no_any_mean": 0.9980368160817154,
+     "p_yes_own_mean": 0.9860639486681612,
+     "p_yes_distractor_mean": 0.5267524054117828,
+     "diagnostic_any_spelling": {
+      "share_above_own": {
+       "estimate": 0.0471,
+       "ci_low": 0.03839749999999999,
+       "ci_high": 0.05780249999999999,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.656,
+       "ci_low": 0.616,
+       "ci_high": 0.698,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    },
+    "q2": {
+     "seconds_per_pair": 0.09743128115790231,
+     "p_yes_plus_no_mean": 0.9969997462708,
+     "p_yes_any_plus_no_any_mean": 0.9970945503232291,
+     "p_yes_own_mean": 0.9791248084494728,
+     "p_yes_distractor_mean": 0.4675370435592871,
+     "diagnostic_any_spelling": {
+      "share_above_own": {
+       "estimate": 0.047900000000000005,
+       "ci_low": 0.03909749999999999,
+       "ci_high": 0.05810249999999999,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.632,
+       "ci_low": 0.59,
+       "ci_high": 0.676,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    },
+    "q3": {
+     "seconds_per_pair": 0.3420420388494219,
+     "sentences_mean": 3.4384761904761905,
+     "diagnostic_min_over_sentences": {
+      "share_above_own": {
+       "estimate": 0.0841,
+       "ci_low": 0.0722975,
+       "ci_high": 0.0965025,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.46,
+       "ci_low": 0.416,
+       "ci_high": 0.504,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    }
+   },
+   "prompts": {
+    "P1": {
+     "share_above_own": {
+      "estimate": 0.0471,
+      "ci_low": 0.03839749999999999,
+      "ci_high": 0.05780249999999999,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.654,
+      "ci_low": 0.614,
+      "ci_high": 0.696,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P4": {
+     "share_above_own": {
+      "estimate": 0.046700000000000005,
+      "ci_low": 0.03789999999999999,
+      "ci_high": 0.057402499999999995,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.662,
+      "ci_low": 0.622,
+      "ci_high": 0.704,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P2": {
+     "share_above_own": {
+      "estimate": 0.047799999999999995,
+      "ci_low": 0.0389975,
+      "ci_high": 0.05810249999999999,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.634,
+      "ci_low": 0.592,
+      "ci_high": 0.67605,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P3": {
+     "share_above_own": {
+      "estimate": 0.0625,
+      "ci_low": 0.053299999999999986,
+      "ci_high": 0.0727,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.53,
+      "ci_low": 0.486,
+      "ci_high": 0.572,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    }
+   },
+   "answer_tokens": {
+    "yes": "Yes",
+    "no": "No"
+   }
+  },
+  "smolvlm2_500m": {
+   "repo": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+   "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+   "processor_kwargs": {
+    "do_image_splitting": false
+   },
+   "label": "SmolVLM2-500M",
+   "passes": {
+    "q1": {
+     "seconds_per_pair": 0.17391825342178344,
+     "p_yes_plus_no_mean": 0.9490840018665684,
+     "p_yes_any_plus_no_any_mean": 0.9914877601119556,
+     "p_yes_own_mean": 0.4757029165029526,
+     "p_yes_distractor_mean": 0.40857364624189213,
+     "diagnostic_any_spelling": {
+      "share_above_own": {
+       "estimate": 0.32330000000000003,
+       "ci_low": 0.29979749999999994,
+       "ci_high": 0.3464025,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.116,
+       "ci_low": 0.09,
+       "ci_high": 0.144,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    },
+    "q2": {
+     "seconds_per_pair": 0.17388314876102265,
+     "p_yes_plus_no_mean": 0.9377930061800317,
+     "p_yes_any_plus_no_any_mean": 0.9884565625047932,
+     "p_yes_own_mean": 0.5176566029340028,
+     "p_yes_distractor_mean": 0.4545978153687902,
+     "diagnostic_any_spelling": {
+      "share_above_own": {
+       "estimate": 0.33089999999999997,
+       "ci_low": 0.308595,
+       "ci_high": 0.3543075000000001,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.092,
+       "ci_low": 0.068,
+       "ci_high": 0.118,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    },
+    "q3": {
+     "seconds_per_pair": 0.6061010386376153,
+     "sentences_mean": 3.4384761904761905,
+     "diagnostic_min_over_sentences": {
+      "share_above_own": {
+       "estimate": 0.2287,
+       "ci_low": 0.20810000000000003,
+       "ci_high": 0.2483025,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.188,
+       "ci_low": 0.156,
+       "ci_high": 0.22204999999999997,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    }
+   },
+   "prompts": {
+    "P1": {
+     "share_above_own": {
+      "estimate": 0.3237,
+      "ci_low": 0.3003925000000001,
+      "ci_high": 0.3467,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.116,
+      "ci_low": 0.09,
+      "ci_high": 0.146,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P4": {
+     "share_above_own": {
+      "estimate": 0.32280000000000003,
+      "ci_low": 0.2993975000000001,
+      "ci_high": 0.3461,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.114,
+      "ci_low": 0.088,
+      "ci_high": 0.142,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P2": {
+     "share_above_own": {
+      "estimate": 0.328,
+      "ci_low": 0.30610000000000004,
+      "ci_high": 0.3505025,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.09,
+      "ci_low": 0.066,
+      "ci_high": 0.116,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P3": {
+     "share_above_own": {
+      "estimate": 0.2284,
+      "ci_low": 0.20659000000000002,
+      "ci_high": 0.24990500000000004,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.226,
+      "ci_low": 0.19,
+      "ci_high": 0.264,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    }
+   },
+   "answer_tokens": {
+    "yes": " Yes",
+    "no": " No"
+   }
+  },
+  "smolvlm2_256m": {
+   "repo": "HuggingFaceTB/SmolVLM2-256M-Video-Instruct",
+   "revision": "9cda5c165b28c68a52e9bb542d2b89f0f6963709",
+   "processor_kwargs": {
+    "do_image_splitting": false
+   },
+   "label": "SmolVLM2-256M",
+   "passes": {
+    "q1": {
+     "seconds_per_pair": 0.17377087606702532,
+     "p_yes_plus_no_mean": 0.9887518496612708,
+     "p_yes_any_plus_no_any_mean": 0.9933002203121072,
+     "p_yes_own_mean": 0.3465286195576191,
+     "p_yes_distractor_mean": 0.33754598878622055,
+     "diagnostic_any_spelling": {
+      "share_above_own": {
+       "estimate": 0.4651,
+       "ci_low": 0.43959500000000007,
+       "ci_high": 0.48830500000000004,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.05,
+       "ci_low": 0.032,
+       "ci_high": 0.07,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    },
+    "q2": {
+     "seconds_per_pair": 0.17357633347738358,
+     "p_yes_plus_no_mean": 0.9858582154540788,
+     "p_yes_any_plus_no_any_mean": 0.9929398031688872,
+     "p_yes_own_mean": 0.32989169386029243,
+     "p_yes_distractor_mean": 0.3171064081296325,
+     "diagnostic_any_spelling": {
+      "share_above_own": {
+       "estimate": 0.44,
+       "ci_low": 0.41479000000000005,
+       "ci_high": 0.4637049999999999,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.05,
+       "ci_low": 0.032,
+       "ci_high": 0.07,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    },
+    "q3": {
+     "seconds_per_pair": 0.6046168573924473,
+     "sentences_mean": 3.4384761904761905,
+     "diagnostic_min_over_sentences": {
+      "share_above_own": {
+       "estimate": 0.35840000000000005,
+       "ci_low": 0.33618999999999993,
+       "ci_high": 0.382405,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      },
+      "top1": {
+       "estimate": 0.066,
+       "ci_low": 0.044,
+       "ci_high": 0.09,
+       "p_boot": 0.001,
+       "n_resamples": 1000,
+       "n_dropped": 0
+      }
+     }
+    }
+   },
+   "prompts": {
+    "P1": {
+     "share_above_own": {
+      "estimate": 0.4652,
+      "ci_low": 0.43969,
+      "ci_high": 0.4883025000000001,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.048,
+      "ci_low": 0.03,
+      "ci_high": 0.066,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P4": {
+     "share_above_own": {
+      "estimate": 0.46590000000000004,
+      "ci_low": 0.44039000000000006,
+      "ci_high": 0.4890050000000001,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.048,
+      "ci_low": 0.03,
+      "ci_high": 0.068,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P2": {
+     "share_above_own": {
+      "estimate": 0.441,
+      "ci_low": 0.41579999999999995,
+      "ci_high": 0.46470250000000013,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.05,
+      "ci_low": 0.032,
+      "ci_high": 0.07,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    },
+    "P3": {
+     "share_above_own": {
+      "estimate": 0.35860000000000003,
+      "ci_low": 0.33480000000000004,
+      "ci_high": 0.382005,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     },
+     "top1": {
+      "estimate": 0.078,
+      "ci_low": 0.056,
+      "ci_high": 0.102,
+      "p_boot": 0.001,
+      "n_resamples": 1000,
+      "n_dropped": 0
+     }
+    }
+   },
+   "answer_tokens": {
+    "yes": " Yes",
+    "no": " No"
+   }
+  }
+ },
+ "provenance": {
+  "eo_tts": {
+   "commit": "41825f39d13248f3c7bfc54a0746bfb9a5b28202",
+   "dirty": false
+  },
+  "terradit": {
+   "commit": "8d90f0ddb8994f87794cbd431f0ebb531cd0dd64",
+   "dirty": false
+  },
+  "env": {
+   "python": "3.14.9",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "torch": "2.9.1+cu126",
+   "cuda": "12.6",
+   "cudnn": 91002,
+   "gpu": "NVIDIA GeForce RTX 3060",
+   "gpu_mem_gb": 12.0,
+   "diffusers": "0.42.1",
+   "transformers": "5.21.0",
+   "torchmetrics": "1.9.0",
+   "huggingface_hub": "1.33.0",
+   "pyarrow": "22.0.0"
+  }
+ },
+ "best_prompt": {
+  "v3_internvl3_2b": "P1",
+  "internvl3_1b": "P4",
+  "smolvlm2_500m": "P3",
+  "smolvlm2_256m": "P3"
+ },
+ "plan": {
+  "passes": [
+   "v3_internvl3_2b:q1",
+   "v3_internvl3_2b:q2",
+   "v3_internvl3_2b:q3",
+   "internvl3_1b:q1",
+   "smolvlm2_500m:q1",
+   "smolvlm2_500m:q3",
+   "smolvlm2_256m:q1",
+   "smolvlm2_256m:q3"
+  ],
+  "rules": [
+   "v3_internvl3_2b:P1",
+   "v3_internvl3_2b:P2",
+   "v3_internvl3_2b:P3",
+   "v3_internvl3_2b:P4",
+   "internvl3_1b:P1",
+   "internvl3_1b:P4",
+   "smolvlm2_500m:P1",
+   "smolvlm2_500m:P4",
+   "smolvlm2_500m:P3",
+   "smolvlm2_256m:P1",
+   "smolvlm2_256m:P4",
+   "smolvlm2_256m:P3"
+  ],
+  "replicate_of_v3": "v3_internvl3_2b:P1"
+ },
+ "study2_reference": {
+  "v1_remoteclip_b32": {
+   "share_above_own": 0.0855,
+   "top1": 0.456
+  },
+  "v2_georsclip_l14": {
+   "share_above_own": 0.033,
+   "top1": 0.73
+  },
+  "v3_internvl3_2b": {
+   "share_above_own": 0.0221,
+   "top1": 0.768
+  }
+ }
+}
