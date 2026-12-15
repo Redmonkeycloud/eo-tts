@@ -253,6 +253,32 @@ as in part A.
 - Tests: `tests/test_zo.py`.
 - Results: `results/zo/`.
 
+### Amendment 2 (2026-12-15): every VLM with every prompt variant (exploratory)
+
+Added after part A was complete on all three sets, before part B starts. Stage A2 scored the plan
+fixed by stage A1, which covers 11 of the 16 model × prompt rules. The other five are now scored
+too, so that the prompt question is answered for every model and not only for InternVL3-2B:
+
+- InternVL3-1B with P2 and P3 (passes q2, q3);
+- SmolVLM2-500M and SmolVLM2-256M with P2 (pass q2).
+
+**Status: exploratory.**
+- It does not change the endpoints, families or verdicts of part A, which were fixed before
+  these results existed.
+- Each set is analysed with all 16 rules, exactly as in stage A2: same metrics, same bootstrap,
+  and differences to the average draw and to V3. Results go to `results/study3/<set>_grid.json`
+  and `report_<set>_grid.md`.
+- The Holm families in those files cover 15 rules and are reported for completeness only.
+
+**Sets:** S500 and R2000. RFULL only if they show a rule that might beat V3, because it costs
+about two days of GPU time.
+
+**Cost:** 0.79 s per image for the four passes together (stage A1 times). That is about 1.8 h
+of scoring on S500 and 7 h on R2000, plus the analysis.
+
+**Implementation:** `scripts/27_run_grid.py`, which is resumable and skips passes already scored,
+and `scripts/21_analyze_v3.py --grid`.
+
 ## Deviations
 
 None yet.

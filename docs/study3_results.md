@@ -126,6 +126,29 @@ Bold: significant after Holm. Average draw: FID 21.68. V3's own gain over it: CL
 - **"A prompt variant beats P1"** needs a gain over V3 without a significant loss. No variant
   meets it.
 
+![FID and CLIP score against N for every rule, three sets](assets/study3_scaling.png)
+
+### Scoring cost
+
+Time to score one image on the RTX 3060 (stage A1, the same question for all):
+
+| Model | P1, P2, P4 (one pass) | P3 (one pass per sentence) |
+| --- | --- | --- |
+| InternVL3-2B (V3) | 0.124 s | 0.417 s |
+| InternVL3-1B | 0.098 s | 0.342 s |
+| SmolVLM2-500M | 0.174 s | 0.606 s |
+| SmolVLM2-256M | 0.174 s | 0.605 s |
+
+- **Smaller is not cheaper here.** The SmolVLM2 models are 40 % slower per image than
+  InternVL3-2B, even without image splitting. Fewer parameters do not mean fewer image tokens or
+  a faster vision encoder, so on this GPU the two SmolVLM2 models give smaller gains at a higher
+  cost.
+- **P3 costs 3.4–3.5 times a single question** (3.4 sentences per caption on average) and gains
+  less with InternVL.
+- **InternVL3-1B is the only model that is both cheaper (−21 %) and nearly as good.**
+
+![Gain at N = 16 against scoring time, RFULL](assets/study3_cost.png)
+
 ## R2000 and S500 (replications)
 
 | N = 16 | R2000 FID | R2000 CLIP | S500 FID | S500 CLIP |
@@ -153,9 +176,10 @@ Bold: significant after Holm. Average draw: FID 21.68. V3's own gain over it: CL
    at once than as separate statements. P1 stays the verifier.
 2. **A 1B VLM is a usable verifier; a 0.5B one is not.**
    - InternVL3-1B keeps 90 % of V3's FID gain and 87 % of its CLIP gain, with 21 % less scoring
-     time per image pair (0.098 against 0.124 s).
+     time per image (0.098 against 0.124 s).
    - SmolVLM2-500M and -256M make significant but small gains (at most 27 % of V3's FID gain and
-     21 % of its CLIP gain) and lose more SSIM than any InternVL rule.
+     21 % of its CLIP gain), lose more SSIM than any InternVL rule, and are 40 % slower to score
+     than V3.
 3. **The question matters more for weak models.** P3 helps the SmolVLM2 models both on real
    tiles and on generated samples (SmolVLM2-500M: FID −0.67 with P3 against −0.02 with P1), the
    opposite of what it does to InternVL.
@@ -163,6 +187,14 @@ Bold: significant after Holm. Average draw: FID 21.68. V3's own gain over it: CL
    uses no generated image, puts the two InternVL models (share 0.02–0.05) far ahead of the
    SmolVLM2 models (0.23–0.47). The same split appears in Best-of-N on every set. Within the
    SmolVLM2 pair the order is not stable: on RFULL FID, 256M with P1 beats 500M with P1.
+
+## Every model with every prompt (amendment 2, exploratory)
+
+Stage A2 scored 11 of the 16 model × prompt rules, the plan fixed by stage A1. The remaining five
+(InternVL3-1B with P2 and P3; both SmolVLM2 models with P2) are scored on S500 and R2000 by
+amendment 2, as an exploratory addition that leaves the verdicts above unchanged. The results
+will be added here, with the full 4 × 4 table in
+[`results/study3/tables.md`](../results/study3/tables.md).
 
 ## Next
 

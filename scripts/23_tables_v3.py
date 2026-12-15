@@ -116,6 +116,27 @@ for s in args.sets:
         L.append(f"- {name}: " + ("; ".join(f"{k.split('/')[0].replace('clip_cos', 'CLIP').replace('fid', 'FID')} "
                                             f"{lab(k.split('/', 1)[1])}" for k in sig) or "none") + ".")
     L.append("")
+# amendment 2 (exploratory): every model with every prompt variant, N = 16
+grids = [(s, json.load(open(os.path.join(args.dir, f"{s}_grid.json"), encoding="utf-8"))) for s in args.sets
+         if os.path.exists(os.path.join(args.dir, f"{s}_grid.json"))]
+if grids:
+    L += ["## Amendment 2 (exploratory): every VLM with every prompt variant", "",
+          "Not part of the pre-registered tests: the Holm families of these files cover 15 rules and are reported for "
+          "completeness only. Bold: the 95 % CI excludes 0.", ""]
+for s, r in grids:
+    for metric, title, f in (("fid", "FID ↓", "{:+.2f}"), ("clip_cos", "CLIP ↑", "{:+.4f}")):
+        L += [f"{s}, N = 16: {title}, and its difference to V3 [95 % CI]:", "",
+              "| Model | P1 | P2 | P3 | P4 |", "| --- | --- | --- | --- | --- |"]
+        for m in MODELS:
+            cells = []
+            for p in ("P1", "P2", "P3", "P4"):
+                q = r["rules"][f"{m}:{p}"]["16"][metric]
+                v = q["full_sample"] if metric == "fid" else q["mean"]
+                vf = f"{v:.2f}" if metric == "fid" else f"{v:.4f}"
+                rep = f"{m}:{p}" == r["plan"]["replicate_of_v3"]
+                cells.append(vf + ("" if rep else " " + ci(q["diff_vs_v3"], f=f)))
+            L.append(f"| {MODEL_LABEL[m]} | " + " | ".join(cells) + " |")
+        L.append("")
 out = os.path.join(args.dir, "tables.md")
 open(out, "w", encoding="utf-8").write("\n".join(L) + "\n")
 print(f"[tables v3] -> {out}")

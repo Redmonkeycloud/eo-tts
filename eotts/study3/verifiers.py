@@ -93,6 +93,13 @@ def plan(best_prompt: dict) -> dict:
             "replicate_of_v3": f"{V3_MODEL}:P1"}
 
 
+def grid_plan() -> dict:
+    """Protocol v3, amendment 2 (exploratory): every model with every prompt variant."""
+    rules = [f"{m}:{p}" for m in MODELS for p in ("P1", "P2", "P3", "P4")]
+    passes = [f"{m}:{q}" for m in MODELS for q in ("q1", "q2", "q3")]
+    return {"passes": passes, "rules": rules, "replicate_of_v3": f"{V3_MODEL}:P1"}
+
+
 def rule_scores(sc: dict, rules: list[str]) -> dict:
     """(T, K) verifier scores of each rule "model:prompt" from load_scores() output."""
     out = {}
