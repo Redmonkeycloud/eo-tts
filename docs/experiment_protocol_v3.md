@@ -131,23 +131,127 @@ About 3 to 4 days in all.
 
 ## Part B: zero-order search
 
-To be fixed by amendment 1, before any part B sample is generated. Planned design, which is not
-binding until the amendment:
-
-- **The search (Ma et al., CVPR 2025).** Zero-order search around a pivot noise: N neighbours at
-  distance λ, each denoised by the same 100-step Euler ODE sampler, scored by the verifier; the
-  best becomes the new pivot.
-- **Equal compute.** The comparison with Best-of-N is at equal NFE: 1,600 NFE per tile, 16
-  denoised samples. Iteration 0 is Best-of-4 over Study 2 samples 0–3, so only 12 new samples per
-  tile are generated. Points of comparison: 400, 800, 1,200 and 1,600 NFE.
-- **λ** is tuned before the evaluation sets are touched, on tiles outside them. RFULL holds every
-  Git-Rand tile, so the amendment names the tuning tiles, for example from the training split.
-- **The verifier in the loop** is chosen from the part A results.
-- **Sets:** S500, R2000 and RFULL, with the full metric suite.
+Fixed by [amendment 1](#amendment-1-2026-12-15-part-b-zero-order-search), on 2026-12-15, after
+the part A results and before any part B sample was generated.
 
 ## Amendments
 
-None yet.
+### Amendment 1 (2026-12-15): part B, zero-order search
+
+Fixed after part A was complete on all three sets, before any part B sample was generated. It
+replaces the planned design that stood in this protocol until now.
+
+**Question.** At equal compute, does a zero-order search over the initial noise (Ma et al., CVPR
+2025) select better samples than Best-of-N with the same verifier?
+
+**Verifier in the loop: V3** (InternVL3-2B, P1: P("Yes") to `Does this figure show "{caption}"?
+Please answer yes or no.`). Part A found no prompt that beats P1 and no smaller VLM that matches
+it. With V3, Best-of-N is the Study 2 selection itself, so the comparison changes only the search.
+
+**The search,** per tile. It uses the 100-step Euler ODE sampler of Study 2, bf16, CFG 0, which
+is deterministic given the noise.
+
+- **Iteration 0:** the Study 2 samples 0–3 and their stored V3 scores (Best-of-4). Their best is
+  the pivot.
+- **Iterations 1–3:** 4 neighbours of the pivot,
+  x = sqrt(1 − λ²) · pivot + λ · ε, with ε ~ N(0, I) seeded by
+  sha256("zo:{split}:{hf_idx}:{i}:{j}") (first 8 bytes, CPU generator, as in Study 2).
+  - Each neighbour is denoised and scored with V3.
+  - The best of {pivot, the 4 neighbours} becomes the new pivot. A tie keeps the pivot.
+- **Sample indices:** neighbour j of iteration i is sample k = 16 + 4(i − 1) + j (16..27). The
+  noise of any sample is rebuilt from the seeds and the pivot history.
+- **Budgets:** after iteration i the search has denoised 4(i + 1) samples: 400, 800, 1,200 and
+  1,600 NFE per tile. The selection at each budget is the pivot.
+- **Equal compute:** Best-of-N at the same budget denoises and scores the same number of samples,
+  so NFE and verifier calls are equal. The search runs in four sequential rounds, Best-of-N in
+  one; wall-clock time is not compared.
+- **Two departures from Ma et al.:**
+  - Neighbours are drawn by the variance-preserving mix above, not uniformly from a ball of
+    radius λ. Every neighbour then has the N(0, I) marginal the sampler was trained on.
+    λ = 1 would be an independent draw (random search); λ → 0 stays at the pivot.
+  - The search starts from the best of 4 independent draws, not from one draw. Its first
+    budget therefore equals Best-of-4 exactly, and the two methods differ only in how they
+    spend the remaining 12 samples.
+
+**λ, tuned on STUNE before any evaluation set is searched.**
+
+- **Grid:** λ ∈ {0.2, 0.4, 0.6, 0.8}.
+- **STUNE:** 200 Git-Spatial tiles, positions 500–699 of the seed-0 permutation whose positions
+  0–499 are S500 (checked when the list is written). No tile is in S500, R2000 or RFULL.
+- **STUNE base samples:** samples 0–3 are generated with the Study 2 seeds and settings and scored
+  with V3.
+- **Criterion:** the highest mean V3 score of the selected sample at 1,600 NFE. A tie goes to the
+  smaller λ.
+- **Only V3 is computed on STUNE.** No evaluator and no FID, so the tuning sees nothing that is
+  later tested.
+- **Output:** results/zo/tuning.json. The evaluation sets use that λ and nothing else.
+
+**Sets, in this order:** S500, R2000, RFULL. RFULL is primary; S500 and R2000 are replications,
+as in part A.
+
+- **Reuse of R2000 in RFULL.** The R2000 tiles are the first 2,000 RFULL tiles, with the same seeds.
+  A tile whose four base V3 scores are identical in both runs has the same search in both, so its
+  R2000 trajectory (images, scores, pivots) is copied into RFULL.
+- A tile whose base scores differ is searched anew. The count of each kind is recorded.
+
+**Evaluation.**
+
+- **Metrics and statistics:** the full part A suite and bootstrap.
+  - Per-image: CLIP, LPIPS, SSIM, with 10,000 paired tile resamples (seed 12345).
+  - Set-level: FID, KID-Inception, KID-DINOv2, with 1,000 resamples (seed 54321), on the same
+    resamples for every selection.
+- **What is evaluated:** samples 16–27 are scored with the Study 2 evaluators and features.
+- **Selections, all with V3:**
+  - **BoN-n:** the best of samples 0..n − 1, for n = 2, 4, 8, 12, 16.
+  - **ZO-n:** the pivot at budget n, for n = 4, 8, 12, 16.
+- **References:** sample 0 and the average single draw, as in part A.
+- **FID CIs** at n = 16 only; FID values at every n.
+
+**Endpoints,** per set; the verdict is read on RFULL.
+
+- **Family:** ZO-16 − BoN-16 on CLIP and on FID, with Holm over the two. Tests are two-sided.
+- **Guard:** KID-DINOv2 of ZO-16 must be non-inferior to BoN-16, with a margin of 10 % of
+  BoN-16's value.
+- **Verdict:**
+  - **"Zero-order is better at equal NFE":** at least one of the two metrics is significantly
+    better, neither is significantly worse, and the guard passes.
+  - **"Zero-order is worse":** at least one metric is significantly worse and neither is
+    significantly better.
+  - **Otherwise:** "no difference detected", or "mixed".
+- **Descriptive, not tested:**
+  - ZO-n − BoN-n at n = 8 and 12, on every metric and on the V3 score;
+  - ZO-16 and BoN-16 against the average single draw;
+  - how often the pivot moves in each iteration, and how often the final pivot is a neighbour.
+
+**Checks.** If either check fails, stop and report.
+
+- **ZO-4 = BoN-4** on every tile, by construction.
+- **Batch size:** Study 2 scored the 16 samples of a tile in one batch; the loop scores 4. Samples
+  0–3 of the first 100 tiles of each evaluation set are scored again in batches of 4, and must give
+  the same best of 4 on ≥ 99 % of tiles.
+
+**Compute.**
+
+| Work | Images |
+| --- | --- |
+| Generate and score with V3 | 195,584 |
+| — STUNE | 800 base + 4 λ × 2,400 neighbours |
+| — S500 | 6,000 |
+| — R2000 | 24,000 |
+| — RFULL | 155,184 (14,932 tiles × 12, less the 24,000 from R2000) |
+| Score with the evaluators | 209,184 |
+
+`scripts/26_run_zo.py --dry-run` gives a time estimate from the Study 2 generation rate.
+
+**Implementation.**
+
+- Code: `eotts/zo/` (search, GPU renderer and in-loop scorer, tuning, analysis).
+- Scripts:
+  - `scripts/24_zo.py`: the GPU steps;
+  - `scripts/25_analyze_zo.py`: the analysis;
+  - `scripts/26_run_zo.py`: everything in order, resumable after any interruption.
+- Tests: `tests/test_zo.py`.
+- Results: `results/zo/`.
 
 ## Deviations
 

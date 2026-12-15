@@ -13,6 +13,10 @@ SETS = {
     # Protocol v2 (Study 2): all of Git-Rand, in the order of the same seed-0 permutation, so its
     # first 2,000 tiles are exactly R2000.
     "RFULL": dict(split="random", n=14932, list=os.path.join(REPO_ROOT, "configs", "subsets", "random_full.json")),
+    # Protocol v3, amendment 1: the zero-order lambda is tuned on these 200 Git-Spatial tiles,
+    # positions 500..699 of the seed-0 permutation whose first 500 are S500 (disjoint from every
+    # evaluation set). Written by eotts/zo/tuning.py:write_stune_list.
+    "STUNE": dict(split="spatial", n=200, list=os.path.join(REPO_ROOT, "configs", "subsets", "spatial_tune_200.json")),
 }
 NUM_SAMPLES = 16
 N_VALUES = (1, 2, 4, 8, 16)

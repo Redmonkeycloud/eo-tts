@@ -74,9 +74,9 @@ Please also cite the TerraDiT work that this repository builds on:
 | Study 2, Ω-B: Best-of-N on S500 and R2000, 3 primary verifiers + VLM verifier V3 | done ([results](docs/bon_v2_results.md#subsets-r2000-and-s500-interim-results)) |
 | V3: VLM verifier (InternVL3-2B, P("yes")), chosen on real tiles | done: best caption recognition of all verifiers ([amendment 2](docs/experiment_protocol_v2.md)) |
 | Study 2, Ω-B: Best-of-N on all 14,932 Git-Rand tiles (RFULL, 238,912 samples) | done: all 3 primary rules improve CLIP with FID unchanged; V3 lowers FID from 21.68 to 19.21 at N = 16 ([results](docs/bon_v2_results.md)) |
-| Study 3 protocol: VLM prompts (4 variants) and VLMs below 1B parameters; zero-order search | part A fixed before any run ([protocol v3](docs/experiment_protocol_v3.md)); part B to follow as amendment 1 |
+| Study 3 protocol: VLM prompts (4 variants) and VLMs below 1B parameters; zero-order search | part A fixed before any run; part B fixed by amendment 1 before any part B sample ([protocol v3](docs/experiment_protocol_v3.md)) |
 | Study 3, part A: 4 VLMs × 4 prompt variants, on the Study 2 samples (no new generation) | done: P1 stays best; InternVL3-1B keeps ~90 % of V3's gain, SmolVLM2 ≤ 27 % ([results](docs/study3_results.md)) |
-| Study 3, part B: zero-order search vs Best-of-N at equal NFE, S500, R2000 and RFULL | next |
+| Study 3, part B: zero-order search vs Best-of-N at equal NFE (V3 in the loop, λ tuned on 200 held-out tiles), S500, R2000 and RFULL | code ready, running (`scripts/26_run_zo.py`) |
 
 ## Baseline results
 
