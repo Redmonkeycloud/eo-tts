@@ -190,11 +190,51 @@ Time to score one image on the RTX 3060 (stage A1, the same question for all):
 
 ## Every model with every prompt (amendment 2, exploratory)
 
-Stage A2 scored 11 of the 16 model × prompt rules, the plan fixed by stage A1. The remaining five
-(InternVL3-1B with P2 and P3; both SmolVLM2 models with P2) are scored on S500 and R2000 by
-amendment 2, as an exploratory addition that leaves the verdicts above unchanged. The results
-will be added here, with the full 4 × 4 table in
-[`results/study3/tables.md`](../results/study3/tables.md).
+Stage A2 scored 11 of the 16 model × prompt rules, the plan fixed by stage A1. Amendment 2 scored
+the other five on all three sets:
+- InternVL3-1B with P2 and P3;
+- SmolVLM2-500M and SmolVLM2-256M with P2.
+
+It is exploratory and leaves the verdicts above unchanged. The full 4 × 4 tables are in
+[`results/study3/tables.md`](../results/study3/tables.md) and in `report_<set>_grid.md`.
+
+RFULL, N = 16, FID (Δ to V3, 95 % CI):
+
+| Model | P1 | P2 | P3 | P4 |
+| --- | --- | --- | --- | --- |
+| InternVL3-2B | **19.21** (V3) | 19.31 (+0.10 [−0.09, +0.31]) | 19.93 (**+0.73** [+0.45, +1.02]) | **19.21** (+0.00 [−0.03, +0.04]) |
+| InternVL3-1B | 19.45 (+0.25 [−0.05, +0.54]) | 19.50 (+0.29 [−0.00, +0.61]) | 20.21 (**+1.00** [+0.67, +1.32]) | 19.42 (+0.22 [−0.08, +0.51]) |
+| SmolVLM2-500M | 21.67 (**+2.46**) | 21.34 (**+2.13**) | 21.01 (**+1.81**) | 21.52 (**+2.32**) |
+| SmolVLM2-256M | 21.26 (**+2.05**) | 21.22 (**+2.01**) | 21.23 (**+2.02**) | 21.26 (**+2.06**) |
+
+RFULL, N = 16, CLIP (Δ to V3):
+
+| Model | P1 | P2 | P3 | P4 |
+| --- | --- | --- | --- | --- |
+| InternVL3-2B | **0.2891** (V3) | 0.2888 (**−0.0003**) | 0.2877 (**−0.0014**) | **0.2891** (+0.0000) |
+| InternVL3-1B | 0.2883 (**−0.0008**) | 0.2885 (**−0.0006**) | 0.2868 (**−0.0023**) | 0.2883 (**−0.0008**) |
+| SmolVLM2-500M | 0.2834 (**−0.0057**) | 0.2833 (**−0.0058**) | 0.2841 (**−0.0050**) | 0.2833 (**−0.0058**) |
+| SmolVLM2-256M | 0.2826 (**−0.0065**) | 0.2830 (**−0.0061**) | 0.2833 (**−0.0058**) | 0.2826 (**−0.0065**) |
+
+Bold Δ: the 95 % CI excludes 0.
+
+- **No rule of the 16 beats V3 on any metric, on any set.**
+- **The model matters far more than the question.**
+  - Changing the question moves FID by at most 0.72–0.79 within an InternVL model, 0.66 within
+    SmolVLM2-500M and 0.04 within SmolVLM2-256M.
+  - Moving from InternVL to SmolVLM2 costs about 2 FID whatever the question.
+- **P4 equals P1** for every model: log-odds rank the samples almost exactly as P("Yes") does.
+- **One sentence at a time (P3) hurts both InternVL models** (FID +0.73 and +1.00 against V3),
+  and helps only SmolVLM2-500M.
+- **P2 (naming a satellite image) changes little:**
+  - InternVL3-1B: about the same as P1 (FID 19.50 against 19.45).
+  - SmolVLM2-500M: a small gain over P1 (21.34 against 21.67).
+- **Stage A1 picked each model's best question.** Real tiles alone, with no generated image,
+  named P1/P4 for InternVL3-2B, P4 for InternVL3-1B and P3 for both SmolVLM2 models. On RFULL
+  these are the best or tied-best rules of each model on FID and CLIP. The one near-tie is
+  SmolVLM2-256M, where P2 and P3 differ by 0.01 FID.
+- **S500** (500 tiles) gives the same picture, with wider CIs. One exception: the KID-DINOv2
+  guard fails for SmolVLM2-256M with P1 (exploratory, not tested).
 
 ## Next
 

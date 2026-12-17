@@ -76,7 +76,7 @@ Please also cite the TerraDiT work that this repository builds on:
 | Study 2, Ω-B: Best-of-N on all 14,932 Git-Rand tiles (RFULL, 238,912 samples) | done: all 3 primary rules improve CLIP with FID unchanged; V3 lowers FID from 21.68 to 19.21 at N = 16 ([results](docs/bon_v2_results.md)) |
 | Study 3 protocol: VLM prompts (4 variants) and VLMs below 1B parameters; zero-order search | part A fixed before any run; part B fixed by amendment 1 before any part B sample ([protocol v3](docs/experiment_protocol_v3.md)) |
 | Study 3, part A: 4 VLMs × 4 prompt variants, on the Study 2 samples (no new generation) | done: P1 stays best; InternVL3-1B keeps ~90 % of V3's gain, SmolVLM2 ≤ 27 % ([results](docs/study3_results.md)) |
-| Study 3, part A, amendment 2 (exploratory): the five model × prompt rules not in the A1 plan, S500 and R2000 | running (`scripts/27_run_grid.py`) |
+| Study 3, part A, amendment 2 (exploratory): all 16 model × prompt rules, S500, R2000 and RFULL | done: none beats V3; the model matters far more than the question; A1 picks each model's best question ([results](docs/study3_results.md#every-model-with-every-prompt-amendment-2-exploratory)) |
 | Study 3, part B: zero-order search vs Best-of-N at equal NFE (V3 in the loop, λ tuned on 200 held-out tiles), S500, R2000 and RFULL | code ready, running (`scripts/26_run_zo.py`) |
 
 ## Baseline results
@@ -344,6 +344,9 @@ the right one on real tiles (stage A1; lower is better):
   and 21 % of the CLIP gain, and are significantly worse than V3 on every metric.
 - **Real tiles:** the test on real tiles, which uses no generated image, separates the good
   verifiers (InternVL, share 0.02–0.05) from the poor ones (SmolVLM2, 0.23–0.47).
+- **All 16 model × prompt rules** (amendment 2, exploratory): none beats V3. Changing the
+  question moves FID by under 0.8; changing InternVL for SmolVLM2 costs about 2. The test on real
+  tiles picks each model's best question.
 - **Cost:** smaller is not cheaper here. SmolVLM2 takes 0.17 s per image against 0.12 s for
   InternVL3-2B; only InternVL3-1B is both faster (0.10 s) and nearly as good.
 

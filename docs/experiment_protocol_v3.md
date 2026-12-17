@@ -270,11 +270,12 @@ too, so that the prompt question is answered for every model and not only for In
   and `report_<set>_grid.md`.
 - The Holm families in those files cover 15 rules and are reported for completeness only.
 
-**Sets:** S500 and R2000. RFULL only if they show a rule that might beat V3, because it costs
-about two days of GPU time.
+**Sets:** S500 and R2000, and RFULL if it could be afforded. RFULL was added on 2026-12-15,
+when the run started and before any result of this amendment existed. All three sets were scored
+(completed 2026-12-17).
 
-**Cost:** 0.79 s per image for the four passes together (stage A1 times). That is about 1.8 h
-of scoring on S500 and 7 h on R2000, plus the analysis.
+**Cost:** 0.79 s per image for the four passes together (stage A1 times). Measured scoring
+time was 1.0 h on S500, 4.1 h on R2000 and 30.7 h on RFULL. The analysis took 0.2, 2.3 and 9.3 h.
 
 **Implementation:** `scripts/27_run_grid.py`, which is resumable and skips passes already scored,
 and `scripts/21_analyze_v3.py --grid`.
