@@ -1,0 +1,812 @@
+{
+ "seed": 0,
+ "n": 200,
+ "split_rows": 14387,
+ "positions": [
+  500,
+  700
+ ],
+ "purpose": "lambda tuning of the zero-order search (protocol v3, amendment 1); disjoint from S500",
+ "tiles": [
+  {
+   "img_name": "Google-17-17_99264_52379.jpg",
+   "hf_idx": 4128985
+  },
+  {
+   "img_name": "Google-17-17_99421_52401.jpg",
+   "hf_idx": 4130341
+  },
+  {
+   "img_name": "Google-17-17_98581_52394.jpg",
+   "hf_idx": 4123310
+  },
+  {
+   "img_name": "Google-17-17_99828_52400.jpg",
+   "hf_idx": 4134306
+  },
+  {
+   "img_name": "Google-17-17_99758_52377.jpg",
+   "hf_idx": 4133698
+  },
+  {
+   "img_name": "Google-17-17_99344_52398.jpg",
+   "hf_idx": 4129538
+  },
+  {
+   "img_name": "Google-17-17_99015_56717.jpg",
+   "hf_idx": 4126659
+  },
+  {
+   "img_name": "Google-17-17_99861_56705.jpg",
+   "hf_idx": 4134584
+  },
+  {
+   "img_name": "Google-17-17_99241_56713.jpg",
+   "hf_idx": 4128767
+  },
+  {
+   "img_name": "Google-17-17_99692_52404.jpg",
+   "hf_idx": 4133003
+  },
+  {
+   "img_name": "Google-17-17_99630_56732.jpg",
+   "hf_idx": 4132431
+  },
+  {
+   "img_name": "Google-17-17_98461_56724.jpg",
+   "hf_idx": 4122501
+  },
+  {
+   "img_name": "Google-17-17_99533_56729.jpg",
+   "hf_idx": 4131481
+  },
+  {
+   "img_name": "Google-17-17_99935_56734.jpg",
+   "hf_idx": 4135304
+  },
+  {
+   "img_name": "Google-17-17_99824_56726.jpg",
+   "hf_idx": 4134280
+  },
+  {
+   "img_name": "Google-17-17_98443_52397.jpg",
+   "hf_idx": 4122351
+  },
+  {
+   "img_name": "Google-17-17_99620_56706.jpg",
+   "hf_idx": 4132357
+  },
+  {
+   "img_name": "Google-17-17_98690_52395.jpg",
+   "hf_idx": 4124138
+  },
+  {
+   "img_name": "Google-17-17_98487_56729.jpg",
+   "hf_idx": 4122725
+  },
+  {
+   "img_name": "Google-17-17_99813_52400.jpg",
+   "hf_idx": 4134151
+  },
+  {
+   "img_name": "Google-17-17_99576_52412.jpg",
+   "hf_idx": 4131966
+  },
+  {
+   "img_name": "Google-17-17_99657_56716.jpg",
+   "hf_idx": 4132664
+  },
+  {
+   "img_name": "Google-17-17_99297_56721.jpg",
+   "hf_idx": 4129236
+  },
+  {
+   "img_name": "Google-17-17_98723_52408.jpg",
+   "hf_idx": 4124330
+  },
+  {
+   "img_name": "Google-17-17_99335_56726.jpg",
+   "hf_idx": 4129472
+  },
+  {
+   "img_name": "Google-17-17_99880_52382.jpg",
+   "hf_idx": 4134729
+  },
+  {
+   "img_name": "Google-17-17_99528_52408.jpg",
+   "hf_idx": 4131440
+  },
+  {
+   "img_name": "Google-17-17_98569_52407.jpg",
+   "hf_idx": 4123223
+  },
+  {
+   "img_name": "Google-17-17_98738_56727.jpg",
+   "hf_idx": 4124375
+  },
+  {
+   "img_name": "Google-17-17_99028_56717.jpg",
+   "hf_idx": 4126750
+  },
+  {
+   "img_name": "Google-17-17_99905_52431.jpg",
+   "hf_idx": 4135003
+  },
+  {
+   "img_name": "Google-17-17_98698_52381.jpg",
+   "hf_idx": 4124215
+  },
+  {
+   "img_name": "Google-17-17_99542_56728.jpg",
+   "hf_idx": 4131587
+  },
+  {
+   "img_name": "Google-17-17_98916_52414.jpg",
+   "hf_idx": 4125907
+  },
+  {
+   "img_name": "Google-17-17_99985_56724.jpg",
+   "hf_idx": 4135744
+  },
+  {
+   "img_name": "Google-17-17_99627_52393.jpg",
+   "hf_idx": 4132403
+  },
+  {
+   "img_name": "Google-17-17_98510_56706.jpg",
+   "hf_idx": 4122890
+  },
+  {
+   "img_name": "Google-17-17_99359_56721.jpg",
+   "hf_idx": 4129666
+  },
+  {
+   "img_name": "Google-17-17_99227_52425.jpg",
+   "hf_idx": 4128594
+  },
+  {
+   "img_name": "Google-17-17_99389_56705.jpg",
+   "hf_idx": 4129998
+  },
+  {
+   "img_name": "Google-17-17_99997_56726.jpg",
+   "hf_idx": 4135833
+  },
+  {
+   "img_name": "Google-17-17_98409_52430.jpg",
+   "hf_idx": 4122014
+  },
+  {
+   "img_name": "Google-17-17_98822_56704.jpg",
+   "hf_idx": 4124980
+  },
+  {
+   "img_name": "Google-17-17_99629_56725.jpg",
+   "hf_idx": 4132421
+  },
+  {
+   "img_name": "Google-17-17_99162_52386.jpg",
+   "hf_idx": 4127968
+  },
+  {
+   "img_name": "Google-17-17_99037_52375.jpg",
+   "hf_idx": 4126800
+  },
+  {
+   "img_name": "Google-17-17_99782_52379.jpg",
+   "hf_idx": 4133887
+  },
+  {
+   "img_name": "Google-17-17_99547_52373.jpg",
+   "hf_idx": 4131651
+  },
+  {
+   "img_name": "Google-17-17_98953_52394.jpg",
+   "hf_idx": 4126238
+  },
+  {
+   "img_name": "Google-17-17_99128_56707.jpg",
+   "hf_idx": 4127624
+  },
+  {
+   "img_name": "Google-17-17_99962_56712.jpg",
+   "hf_idx": 4135540
+  },
+  {
+   "img_name": "Google-17-17_99828_56725.jpg",
+   "hf_idx": 4134316
+  },
+  {
+   "img_name": "Google-17-17_98411_52376.jpg",
+   "hf_idx": 4122034
+  },
+  {
+   "img_name": "Google-17-17_98959_56711.jpg",
+   "hf_idx": 4126284
+  },
+  {
+   "img_name": "Google-17-17_99239_52384.jpg",
+   "hf_idx": 4128738
+  },
+  {
+   "img_name": "Google-17-17_99773_52383.jpg",
+   "hf_idx": 4133826
+  },
+  {
+   "img_name": "Google-17-17_98364_52387.jpg",
+   "hf_idx": 4121593
+  },
+  {
+   "img_name": "Google-17-17_99717_52414.jpg",
+   "hf_idx": 4133267
+  },
+  {
+   "img_name": "Google-17-17_99380_52428.jpg",
+   "hf_idx": 4129885
+  },
+  {
+   "img_name": "Google-17-17_98895_52423.jpg",
+   "hf_idx": 4125720
+  },
+  {
+   "img_name": "Google-17-17_99694_56731.jpg",
+   "hf_idx": 4133027
+  },
+  {
+   "img_name": "Google-17-17_99907_52385.jpg",
+   "hf_idx": 4135020
+  },
+  {
+   "img_name": "Google-17-17_99649_56708.jpg",
+   "hf_idx": 4132594
+  },
+  {
+   "img_name": "Google-17-17_98931_56708.jpg",
+   "hf_idx": 4126024
+  },
+  {
+   "img_name": "Google-17-17_98868_56713.jpg",
+   "hf_idx": 4125475
+  },
+  {
+   "img_name": "Google-17-17_99058_52407.jpg",
+   "hf_idx": 4126942
+  },
+  {
+   "img_name": "Google-17-17_99936_56734.jpg",
+   "hf_idx": 4135318
+  },
+  {
+   "img_name": "Google-17-17_99940_52409.jpg",
+   "hf_idx": 4135348
+  },
+  {
+   "img_name": "Google-17-17_98868_52396.jpg",
+   "hf_idx": 4125468
+  },
+  {
+   "img_name": "Google-17-17_98854_52406.jpg",
+   "hf_idx": 4125342
+  },
+  {
+   "img_name": "Google-17-17_99429_56725.jpg",
+   "hf_idx": 4130433
+  },
+  {
+   "img_name": "Google-17-17_99118_52424.jpg",
+   "hf_idx": 4127529
+  },
+  {
+   "img_name": "Google-17-17_98917_56708.jpg",
+   "hf_idx": 4125924
+  },
+  {
+   "img_name": "Google-17-17_99491_52422.jpg",
+   "hf_idx": 4131059
+  },
+  {
+   "img_name": "Google-17-17_98367_52424.jpg",
+   "hf_idx": 4121623
+  },
+  {
+   "img_name": "Google-17-17_99702_52423.jpg",
+   "hf_idx": 4133103
+  },
+  {
+   "img_name": "Google-17-17_99185_52381.jpg",
+   "hf_idx": 4128179
+  },
+  {
+   "img_name": "Google-17-17_99650_52374.jpg",
+   "hf_idx": 4132598
+  },
+  {
+   "img_name": "Google-17-17_98907_52381.jpg",
+   "hf_idx": 4125827
+  },
+  {
+   "img_name": "Google-17-17_99458_56714.jpg",
+   "hf_idx": 4130745
+  },
+  {
+   "img_name": "Google-17-17_99986_56719.jpg",
+   "hf_idx": 4135753
+  },
+  {
+   "img_name": "Google-17-17_99678_52394.jpg",
+   "hf_idx": 4132847
+  },
+  {
+   "img_name": "Google-17-17_98923_52374.jpg",
+   "hf_idx": 4125965
+  },
+  {
+   "img_name": "Google-17-17_98813_52416.jpg",
+   "hf_idx": 4124883
+  },
+  {
+   "img_name": "Google-17-17_98482_52410.jpg",
+   "hf_idx": 4122681
+  },
+  {
+   "img_name": "Google-17-17_98373_52391.jpg",
+   "hf_idx": 4121675
+  },
+  {
+   "img_name": "Google-17-17_99002_56704.jpg",
+   "hf_idx": 4126557
+  },
+  {
+   "img_name": "Google-17-17_98851_52425.jpg",
+   "hf_idx": 4125312
+  },
+  {
+   "img_name": "Google-17-17_99178_52431.jpg",
+   "hf_idx": 4128120
+  },
+  {
+   "img_name": "Google-17-17_99359_52378.jpg",
+   "hf_idx": 4129658
+  },
+  {
+   "img_name": "Google-17-17_99173_52421.jpg",
+   "hf_idx": 4128075
+  },
+  {
+   "img_name": "Google-17-17_98918_52431.jpg",
+   "hf_idx": 4125932
+  },
+  {
+   "img_name": "Google-17-17_98812_56721.jpg",
+   "hf_idx": 4124874
+  },
+  {
+   "img_name": "Google-17-17_98903_52414.jpg",
+   "hf_idx": 4125792
+  },
+  {
+   "img_name": "Google-17-17_98408_52405.jpg",
+   "hf_idx": 4121996
+  },
+  {
+   "img_name": "Google-17-17_99646_52393.jpg",
+   "hf_idx": 4132572
+  },
+  {
+   "img_name": "Google-17-17_98615_56734.jpg",
+   "hf_idx": 4123565
+  },
+  {
+   "img_name": "Google-17-17_98436_52386.jpg",
+   "hf_idx": 4122289
+  },
+  {
+   "img_name": "Google-17-17_98481_52403.jpg",
+   "hf_idx": 4122675
+  },
+  {
+   "img_name": "Google-17-17_99809_52411.jpg",
+   "hf_idx": 4134116
+  },
+  {
+   "img_name": "Google-17-17_99573_52425.jpg",
+   "hf_idx": 4131936
+  },
+  {
+   "img_name": "Google-17-17_99805_52388.jpg",
+   "hf_idx": 4134083
+  },
+  {
+   "img_name": "Google-17-17_98443_52375.jpg",
+   "hf_idx": 4122348
+  },
+  {
+   "img_name": "Google-17-17_98766_56725.jpg",
+   "hf_idx": 4124490
+  },
+  {
+   "img_name": "Google-17-17_99776_56721.jpg",
+   "hf_idx": 4133851
+  },
+  {
+   "img_name": "Google-17-17_99094_56707.jpg",
+   "hf_idx": 4127265
+  },
+  {
+   "img_name": "Google-17-17_99868_52403.jpg",
+   "hf_idx": 4134625
+  },
+  {
+   "img_name": "Google-17-17_98381_52370.jpg",
+   "hf_idx": 4121742
+  },
+  {
+   "img_name": "Google-17-17_98819_56733.jpg",
+   "hf_idx": 4124947
+  },
+  {
+   "img_name": "Google-17-17_99787_56735.jpg",
+   "hf_idx": 4133931
+  },
+  {
+   "img_name": "Google-17-17_99157_56733.jpg",
+   "hf_idx": 4127923
+  },
+  {
+   "img_name": "Google-17-17_99242_52414.jpg",
+   "hf_idx": 4128777
+  },
+  {
+   "img_name": "Google-17-17_99140_52406.jpg",
+   "hf_idx": 4127733
+  },
+  {
+   "img_name": "Google-17-17_99759_56710.jpg",
+   "hf_idx": 4133717
+  },
+  {
+   "img_name": "Google-17-17_98519_52369.jpg",
+   "hf_idx": 4122924
+  },
+  {
+   "img_name": "Google-17-17_99447_56710.jpg",
+   "hf_idx": 4130626
+  },
+  {
+   "img_name": "Google-17-17_99532_52380.jpg",
+   "hf_idx": 4131470
+  },
+  {
+   "img_name": "Google-17-17_99958_52410.jpg",
+   "hf_idx": 4135502
+  },
+  {
+   "img_name": "Google-17-17_98597_52427.jpg",
+   "hf_idx": 4123436
+  },
+  {
+   "img_name": "Google-17-17_98580_52429.jpg",
+   "hf_idx": 4123305
+  },
+  {
+   "img_name": "Google-17-17_99569_52417.jpg",
+   "hf_idx": 4131902
+  },
+  {
+   "img_name": "Google-17-17_98918_56709.jpg",
+   "hf_idx": 4125934
+  },
+  {
+   "img_name": "Google-17-17_99817_56718.jpg",
+   "hf_idx": 4134207
+  },
+  {
+   "img_name": "Google-17-17_99126_56709.jpg",
+   "hf_idx": 4127603
+  },
+  {
+   "img_name": "Google-17-17_98418_52368.jpg",
+   "hf_idx": 4122112
+  },
+  {
+   "img_name": "Google-17-17_99202_52397.jpg",
+   "hf_idx": 4128351
+  },
+  {
+   "img_name": "Google-17-17_99845_56733.jpg",
+   "hf_idx": 4134457
+  },
+  {
+   "img_name": "Google-17-17_99801_52411.jpg",
+   "hf_idx": 4134036
+  },
+  {
+   "img_name": "Google-17-17_99980_52384.jpg",
+   "hf_idx": 4135694
+  },
+  {
+   "img_name": "Google-17-17_99008_56731.jpg",
+   "hf_idx": 4126607
+  },
+  {
+   "img_name": "Google-17-17_99024_52419.jpg",
+   "hf_idx": 4126725
+  },
+  {
+   "img_name": "Google-17-17_99654_52384.jpg",
+   "hf_idx": 4132633
+  },
+  {
+   "img_name": "Google-17-17_99583_52404.jpg",
+   "hf_idx": 4132026
+  },
+  {
+   "img_name": "Google-17-17_98385_52383.jpg",
+   "hf_idx": 4121778
+  },
+  {
+   "img_name": "Google-17-17_99914_56713.jpg",
+   "hf_idx": 4135104
+  },
+  {
+   "img_name": "Google-17-17_99530_52393.jpg",
+   "hf_idx": 4131455
+  },
+  {
+   "img_name": "Google-17-17_98608_52404.jpg",
+   "hf_idx": 4123518
+  },
+  {
+   "img_name": "Google-17-17_98454_52379.jpg",
+   "hf_idx": 4122440
+  },
+  {
+   "img_name": "Google-17-17_99753_56722.jpg",
+   "hf_idx": 4133666
+  },
+  {
+   "img_name": "Google-17-17_99927_56723.jpg",
+   "hf_idx": 4135228
+  },
+  {
+   "img_name": "Google-17-17_99111_52390.jpg",
+   "hf_idx": 4127456
+  },
+  {
+   "img_name": "Google-17-17_99332_56724.jpg",
+   "hf_idx": 4129445
+  },
+  {
+   "img_name": "Google-17-17_99635_52373.jpg",
+   "hf_idx": 4132469
+  },
+  {
+   "img_name": "Google-17-17_99208_52376.jpg",
+   "hf_idx": 4128398
+  },
+  {
+   "img_name": "Google-17-17_99003_56734.jpg",
+   "hf_idx": 4126568
+  },
+  {
+   "img_name": "Google-17-17_98950_56722.jpg",
+   "hf_idx": 4126216
+  },
+  {
+   "img_name": "Google-17-17_99505_56731.jpg",
+   "hf_idx": 4131192
+  },
+  {
+   "img_name": "Google-17-17_98928_56708.jpg",
+   "hf_idx": 4126005
+  },
+  {
+   "img_name": "Google-17-17_99424_52415.jpg",
+   "hf_idx": 4130382
+  },
+  {
+   "img_name": "Google-17-17_99840_52397.jpg",
+   "hf_idx": 4134406
+  },
+  {
+   "img_name": "Google-17-17_98423_52426.jpg",
+   "hf_idx": 4122172
+  },
+  {
+   "img_name": "Google-17-17_99550_52422.jpg",
+   "hf_idx": 4131705
+  },
+  {
+   "img_name": "Google-17-17_99729_52380.jpg",
+   "hf_idx": 4133405
+  },
+  {
+   "img_name": "Google-17-17_98403_56714.jpg",
+   "hf_idx": 4121949
+  },
+  {
+   "img_name": "Google-17-17_98661_52416.jpg",
+   "hf_idx": 4123906
+  },
+  {
+   "img_name": "Google-17-17_98363_52370.jpg",
+   "hf_idx": 4121581
+  },
+  {
+   "img_name": "Google-17-17_99058_52368.jpg",
+   "hf_idx": 4126941
+  },
+  {
+   "img_name": "Google-17-17_99309_56735.jpg",
+   "hf_idx": 4129320
+  },
+  {
+   "img_name": "Google-17-17_99187_52374.jpg",
+   "hf_idx": 4128195
+  },
+  {
+   "img_name": "Google-17-17_99561_52415.jpg",
+   "hf_idx": 4131826
+  },
+  {
+   "img_name": "Google-17-17_99303_56716.jpg",
+   "hf_idx": 4129283
+  },
+  {
+   "img_name": "Google-17-17_99131_56715.jpg",
+   "hf_idx": 4127647
+  },
+  {
+   "img_name": "Google-17-17_98864_56719.jpg",
+   "hf_idx": 4125438
+  },
+  {
+   "img_name": "Google-17-17_98789_52430.jpg",
+   "hf_idx": 4124659
+  },
+  {
+   "img_name": "Google-17-17_99913_56726.jpg",
+   "hf_idx": 4135096
+  },
+  {
+   "img_name": "Google-17-17_99000_56731.jpg",
+   "hf_idx": 4126545
+  },
+  {
+   "img_name": "Google-17-17_99526_56735.jpg",
+   "hf_idx": 4131428
+  },
+  {
+   "img_name": "Google-17-17_98524_56725.jpg",
+   "hf_idx": 4122961
+  },
+  {
+   "img_name": "Google-17-17_99530_56711.jpg",
+   "hf_idx": 4131458
+  },
+  {
+   "img_name": "Google-17-17_98723_52394.jpg",
+   "hf_idx": 4124328
+  },
+  {
+   "img_name": "Google-17-17_99511_56707.jpg",
+   "hf_idx": 4131249
+  },
+  {
+   "img_name": "Google-17-17_99391_52427.jpg",
+   "hf_idx": 4130023
+  },
+  {
+   "img_name": "Google-17-17_99737_52404.jpg",
+   "hf_idx": 4133492
+  },
+  {
+   "img_name": "Google-17-17_99472_52369.jpg",
+   "hf_idx": 4130881
+  },
+  {
+   "img_name": "Google-17-17_99522_56735.jpg",
+   "hf_idx": 4131383
+  },
+  {
+   "img_name": "Google-17-17_98933_52418.jpg",
+   "hf_idx": 4126042
+  },
+  {
+   "img_name": "Google-17-17_98956_56724.jpg",
+   "hf_idx": 4126266
+  },
+  {
+   "img_name": "Google-17-17_98466_56708.jpg",
+   "hf_idx": 4122547
+  },
+  {
+   "img_name": "Google-17-17_98789_52419.jpg",
+   "hf_idx": 4124656
+  },
+  {
+   "img_name": "Google-17-17_98902_52425.jpg",
+   "hf_idx": 4125787
+  },
+  {
+   "img_name": "Google-17-17_99336_52394.jpg",
+   "hf_idx": 4129476
+  },
+  {
+   "img_name": "Google-17-17_99936_52430.jpg",
+   "hf_idx": 4135312
+  },
+  {
+   "img_name": "Google-17-17_99649_56705.jpg",
+   "hf_idx": 4132593
+  },
+  {
+   "img_name": "Google-17-17_98493_52371.jpg",
+   "hf_idx": 4122773
+  },
+  {
+   "img_name": "Google-17-17_98497_56705.jpg",
+   "hf_idx": 4122807
+  },
+  {
+   "img_name": "Google-17-17_99685_52422.jpg",
+   "hf_idx": 4132932
+  },
+  {
+   "img_name": "Google-17-17_98798_56731.jpg",
+   "hf_idx": 4124747
+  },
+  {
+   "img_name": "Google-17-17_99489_52398.jpg",
+   "hf_idx": 4131038
+  },
+  {
+   "img_name": "Google-17-17_98785_52412.jpg",
+   "hf_idx": 4124623
+  },
+  {
+   "img_name": "Google-17-17_98995_52389.jpg",
+   "hf_idx": 4126506
+  },
+  {
+   "img_name": "Google-17-17_99788_56729.jpg",
+   "hf_idx": 4133941
+  },
+  {
+   "img_name": "Google-17-17_99633_56714.jpg",
+   "hf_idx": 4132458
+  },
+  {
+   "img_name": "Google-17-17_99539_52377.jpg",
+   "hf_idx": 4131542
+  },
+  {
+   "img_name": "Google-17-17_99830_56717.jpg",
+   "hf_idx": 4134336
+  },
+  {
+   "img_name": "Google-17-17_98837_52397.jpg",
+   "hf_idx": 4125140
+  },
+  {
+   "img_name": "Google-17-17_99809_52410.jpg",
+   "hf_idx": 4134115
+  },
+  {
+   "img_name": "Google-17-17_99896_56723.jpg",
+   "hf_idx": 4134906
+  },
+  {
+   "img_name": "Google-17-17_98795_56708.jpg",
+   "hf_idx": 4124721
+  },
+  {
+   "img_name": "Google-17-17_98353_52393.jpg",
+   "hf_idx": 4121505
+  },
+  {
+   "img_name": "Google-17-17_98385_52427.jpg",
+   "hf_idx": 4121786
+  }
+ ]
+}
