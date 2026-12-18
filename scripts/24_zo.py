@@ -26,7 +26,7 @@ from eotts.bon.sets import SETS, load_set, sample_path
 from eotts.npzio import load_npz, save_json_atomic, save_npz_atomic
 from eotts.provenance import REPO_ROOT, provenance
 from eotts.study3.verifiers import V3_MODEL
-from eotts.zo.search import N_BASE, N_TOTAL, init_state, reuse_rows, run_search, selected_score
+from eotts.zo.search import N_BASE, N_TOTAL, finished, init_state, reuse_rows, run_search, selected_score
 from eotts.zo.tuning import LAMBDAS, choose_lambda, write_stune_list
 
 ap = argparse.ArgumentParser()
@@ -40,6 +40,9 @@ ap.add_argument("--runs-root", default="runs")
 ap.add_argument("--batch-size", type=int, default=32)
 ap.add_argument("--limit-tiles", type=int, default=None, help="smoke test only: first N tiles")
 ap.add_argument("--no-reuse", action="store_true", help="RFULL: do not take the R2000 trajectories")
+ap.add_argument("--max-iters", type=int, default=None,
+                help="search: at most this many iterations in this process (the runner uses 1: a fresh process "
+                     "per iteration keeps GPU memory clean; on 2026-12-17 the second renderer in one process ran 8x slower)")
 args = ap.parse_args()
 
 TUNING = os.path.join(REPO_ROOT, "results", "zo", "tuning.json")
@@ -257,6 +260,9 @@ if args.set != "STUNE" and not meta.get("batch_check", {}).get("pass"):
     log(f"batch check: max |diff| {d.max():.2e}, same best-of-4 on {100 * same:.0f} % of {n} tiles")
     if same < 0.99:
         sys.exit("batch check FAILED: V3 scores depend on the batch size; stop and report (amendment 1)")
+    if args.max_iters is not None:
+        log("batch check done; the search starts in a fresh process")
+        sys.exit(0)
 
 if args.set == "RFULL" and not args.no_reuse:
     src_run = run_dir("R2000", lam)
@@ -301,7 +307,12 @@ def score(need, ks, s):
 
 
 run_search(state, tiles, split, lam, render=render, score=score, save_state=save_state,
-           image_path=image_path, log=log)
+           image_path=image_path, log=log, max_iters=args.max_iters)
+if not finished(state):
+    entry["paused"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    save_json_atomic(meta, meta_path)
+    log(f"{args.set} lambda {lam}: paused after --max-iters {args.max_iters}; run again to continue")
+    sys.exit(0)
 entry["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
 entry["mean_v3_selected"] = {f"budget_{N_BASE * (i + 1)}": float(selected_score(state, i).mean()) for i in range(4)}
 save_json_atomic(meta, meta_path)

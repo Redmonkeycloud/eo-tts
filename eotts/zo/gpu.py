@@ -28,6 +28,18 @@ def randn_cpu(shape, seed):
     return torch.randn(*shape, generator=torch.Generator().manual_seed(int(seed)))
 
 
+def gpu_mem() -> str:
+    """GPU memory held by this process (a slowdown with high 'reserved' points to spill into shared memory)."""
+    try:
+        import torch
+        if torch.cuda.is_available():
+            return (f"gpu allocated {torch.cuda.memory_allocated() / 2**30:.1f} GB, "
+                    f"reserved {torch.cuda.memory_reserved() / 2**30:.1f} GB")
+    except ImportError:
+        pass
+    return ""
+
+
 def free_gpu():
     gc.collect()
     try:
@@ -108,7 +120,8 @@ class Renderer:
             done += len(chunk)
             if (b // self.batch_size) % 10 == 0 or done == len(tasks):
                 el = time.time() - t0
-                log(f"  render {done}/{len(tasks)}  {el / done:.2f} s/image  eta {(len(tasks) - done) * el / done / 3600:.1f} h")
+                log(f"  render {done}/{len(tasks)}  {el / done:.2f} s/image  eta {(len(tasks) - done) * el / done / 3600:.1f} h"
+                    f"  {gpu_mem()}")
         return (time.time() - t0) / max(done, 1)
 
     def close(self):

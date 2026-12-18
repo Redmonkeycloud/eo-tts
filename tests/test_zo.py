@@ -161,3 +161,14 @@ def test_analyze_zo_smoke():
     assert set(r["endpoints"]["family_zo16_vs_bon16"]) == {"clip_cos", "fid"}
     assert r["selections"]["ZO/16"]["v3"] >= r["selections"]["ZO/4"]["v3"]
     assert "ci_low" in r["comparisons"]["ZO/16 - BoN/16"]["fid"]
+
+
+def test_max_iters(tmp_path):
+    os.makedirs(tmp_path / "m")
+    base, tiles, path, render, score, _ = make_run(tmp_path / "m")
+    st = zs.init_state(base)
+    for n in range(1, 4):
+        zs.run_search(st, tiles, "random", 0.4, render=render, score=score, save_state=lambda s: None,
+                      image_path=path, log=lambda m: None, max_iters=1)
+        assert (st["pivot"][:, n] >= 0).all() and (n == 3 or (st["pivot"][:, n + 1] < 0).all())
+    assert zs.finished(st)

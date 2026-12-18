@@ -282,4 +282,11 @@ and `scripts/21_analyze_v3.py --grid`.
 
 ## Deviations
 
-None yet.
+- **2026-12-18, part B, implementation only.** During the λ tuning on STUNE, the second
+  iteration of every λ rendered at 23–28 s per image instead of 2.9. It was always the second
+  TerraDiT renderer loaded in the same process, after the first renderer and the V3 scorer had been
+  released. The likely cause is GPU memory not returned, which spills into shared memory on Windows.
+  - **Fix:** each search iteration now runs in a fresh process (`--max-iters 1`, called by
+    `scripts/26_run_zo.py`), and the render log reports GPU memory.
+  - **Effect on results:** none. The images depend only on the seeds and the pivot history, the
+    images already written were kept, and the search resumes where it stopped.

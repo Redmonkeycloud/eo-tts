@@ -89,17 +89,22 @@ def init_state(base_scores: np.ndarray) -> dict:
 
 
 def run_search(state: dict, tiles: list, split: str, lam: float, *, render, score, save_state,
-               image_path, log=print) -> dict:
-    """Run iterations 1..3, resuming from `state`.
+               image_path, log=print, max_iters: int | None = None) -> dict:
+    """Run iterations 1..3, resuming from `state`; with max_iters, at most that many unfinished
+    iterations in this call (the runner starts a fresh process per iteration).
 
     render(tasks) generates the images of tasks [(tile_index, k, pivot_hist)] that are not on
     disk (it builds the noise with a NoiseBook); score(tile_indices, ks) -> (len, len(ks)) verifier
     scores of existing images, one tile at a time; save_state(state) writes it atomically.
     """
     T = len(tiles)
+    done_here = 0
     for i in range(1, N_ITERS + 1):
         if (state["pivot"][:, i] >= 0).all():
             continue
+        if max_iters is not None and done_here >= max_iters:
+            break
+        done_here += 1
         ks = [zo_k(i, j) for j in range(N_NEIGHBOURS)]
         todo = [(t, k, state["pivot"][t].copy()) for t in range(T) for k in ks if not os.path.exists(image_path(t, k))]
         log(f"[zo] lam {lam}: iteration {i}: {len(todo)} images to generate")
@@ -146,6 +151,10 @@ def reuse_rows(state: dict, tiles: list, src_state: dict, src_tiles: list, copy_
         state["pivot"][t] = src_state["pivot"][s]
         stats["copied"] += 1
     return stats
+
+
+def finished(state: dict) -> bool:
+    return bool((state["pivot"] >= 0).all())
 
 
 def selected_score(state: dict, i: int) -> np.ndarray:

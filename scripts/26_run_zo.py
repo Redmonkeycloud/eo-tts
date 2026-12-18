@@ -69,15 +69,23 @@ else:
 
 py = sys.executable
 zo = lambda *a: [py, os.path.join(ROOT, "scripts", "24_zo.py"), *a]
+
+
+def search(name, *a):
+    # One process per iteration (plus one for the batch check): on 2026-12-17 the second
+    # TerraDiT renderer loaded in the same process ran at 23-28 s/image instead of 2.9.
+    # A call with nothing left to do exits at once.
+    for part in range(4):
+        step(f"{name} (part {part + 1}/4)", zo("search", *a, "--max-iters", "1"))
 step("STUNE tile list", zo("stune-list"))
 step("STUNE samples 0-3", zo("base"))
 for lam in LAMBDAS:
-    step(f"STUNE search lambda {lam}", zo("search", "--set", "STUNE", "--lam", str(lam)))
+    search(f"STUNE search lambda {lam}", "--set", "STUNE", "--lam", str(lam))
 step("choice of lambda", zo("tune"))
 if not args.dry_run:
     log(f"lambda = {json.load(open(os.path.join(ROOT, 'results', 'zo', 'tuning.json'), encoding='utf-8'))['chosen_lambda']}")
 for s in ("S500", "R2000", "RFULL"):
-    step(f"{s} search", zo("search", "--set", s))
+    search(f"{s} search", "--set", s)
     step(f"{s} evaluator scoring", zo("score", "--set", s))
     step(f"{s} analysis", [py, os.path.join(ROOT, "scripts", "25_analyze_zo.py"), "--set", s])
 log("Study 3 part B complete: results/zo/")
