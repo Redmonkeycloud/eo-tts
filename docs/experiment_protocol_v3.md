@@ -280,6 +280,31 @@ time was 1.0 h on S500, 4.1 h on R2000 and 30.7 h on RFULL. The analysis took 0.
 **Implementation:** `scripts/27_run_grid.py`, which is resumable and skips passes already scored,
 and `scripts/21_analyze_v3.py --grid`.
 
+### Amendment 3 (2026-12-18): V3 in the loop scores in batches of 16
+
+Fixed after the λ tuning on STUNE and before any sample of an evaluation set was generated.
+
+**What happened.** The batch check of amendment 1 failed on S500. Samples 0–3 of 100 tiles,
+scored by V3 in one batch of 4, gave:
+- the same best of 4 as the stored Study 2 scores on only 96 % of tiles (criterion ≥ 99 %);
+- a maximum |Δ score| of 0.056.
+
+As amendment 1 requires, the run stopped.
+
+**Cause.** The only difference from Study 2 is the batch size: Study 2 scored the 16 samples of a
+tile in one batch. In bf16 the GPU chooses its kernels by batch shape, so the same image gets a
+slightly different score in a batch of 4.
+
+**Change.** V3 in the loop scores the 4 neighbours of an iteration in a batch of 16, the 4 images
+repeated four times, and keeps the first 4 scores. Each image is scored independently of the
+others in its batch, so this reproduces Study 2's batch shape and changes nothing else.
+- The batch check is repeated with this scoring, with the same criterion (≥ 99 %). Both checks
+  are kept in `zo_meta.json` (`batch_check_history`, `batch_check`).
+- If it fails again, the run stops and the choice is reported here.
+
+**STUNE is unchanged.** Its base samples and neighbours were all scored in batches of 4. The
+tuning compared λ values under one consistent scoring, so the chosen λ = 0.4 stands.
+
 ## Deviations
 
 - **2026-12-18, part B, implementation only.** During the λ tuning on STUNE, the second

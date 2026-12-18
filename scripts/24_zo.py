@@ -241,9 +241,14 @@ save_state(state)
 save_json_atomic(meta, meta_path)
 cap = captions(split, tiles)
 
+old = meta.get("batch_check")
+if old and old.get("batch") != 16:       # a check made before amendment 3 (batch of 4): keep it on record
+    meta.setdefault("batch_check_history", []).append({**old, "batch": old.get("batch", 4)})
+    del meta["batch_check"]
 if args.set != "STUNE" and not meta.get("batch_check", {}).get("pass"):
-    # Study 2 scored the 16 samples of a tile in one batch; the loop scores 4. Check that this
-    # changes nothing that matters: same best of samples 0-3 on >= 99 % of 100 tiles.
+    # Study 2 scored the 16 samples of a tile in one batch. The loop scores 4, padded to a batch
+    # of 16 (amendment 3). Check: samples 0-3 scored this way give the same best of 4 as the
+    # stored Study 2 scores on >= 99 % of 100 tiles.
     from PIL import Image
     from eotts.zo.gpu import LoopScorer
     sc = LoopScorer()
@@ -253,7 +258,7 @@ if args.set != "STUNE" and not meta.get("batch_check", {}).get("pass"):
     sc.close()
     d = np.abs(re - base[:n])
     same = float((re.argmax(1) == base[:n].argmax(1)).mean())
-    meta["batch_check"] = {"tiles": n, "max_abs_diff": float(d.max()), "median_abs_diff": float(np.median(d)),
+    meta["batch_check"] = {"tiles": n, "batch": 16, "max_abs_diff": float(d.max()), "median_abs_diff": float(np.median(d)),
                            "same_best_of_4": same, "criterion": "same best of samples 0-3 on >= 99 % of tiles",
                            "pass": same >= 0.99}
     save_json_atomic(meta, meta_path)

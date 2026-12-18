@@ -172,3 +172,16 @@ def test_max_iters(tmp_path):
                       image_path=path, log=lambda m: None, max_iters=1)
         assert (st["pivot"][:, n] >= 0).all() and (n == 3 or (st["pivot"][:, n + 1] < 0).all())
     assert zs.finished(st)
+
+
+def test_score_padded():
+    from eotts.zo.gpu import score_padded
+    seen = []
+
+    class V:
+        def score(self, images, captions, template=None):
+            seen.append(len(images))
+            return torch.tensor([float(i) for i in images])
+    out = score_padded(V(), [3, 1, 4, 1], "c", "q")
+    assert seen == [16] and out.tolist() == [3, 1, 4, 1]
+    assert score_padded(V(), list(range(16)), "c", "q").tolist() == list(range(16))

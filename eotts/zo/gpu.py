@@ -129,6 +129,25 @@ class Renderer:
         free_gpu()
 
 
+PAD_TO = 16      # Study 2 scored the 16 samples of a tile in one batch
+
+
+def score_padded(verifier, images, caption, question, pad_to=PAD_TO) -> np.ndarray:
+    """V3 scores of `images` computed in a batch of exactly `pad_to` (the images repeated).
+
+    In bf16 the GPU picks its kernels by batch shape, so a batch of 4 gave scores up to 0.056 away
+    from the batch of 16 of Study 2 (batch check of 2026-12-18, amendment 3). Each image is scored
+    independently of the others in its batch, so repeating the images reproduces the batch shape
+    of Study 2 without changing what is scored.
+    """
+    n = len(images)
+    if n > pad_to:
+        raise ValueError(f"{n} images > batch {pad_to}")
+    batch = (list(images) * (-(-pad_to // n)))[:pad_to]
+    s = verifier.score(batch, [caption] * pad_to, template=question)
+    return np.asarray(s, np.float64)[:n]
+
+
 class LoopScorer:
     def __init__(self, device=None):
         import torch
@@ -139,7 +158,7 @@ class LoopScorer:
         self.question = QUESTION
 
     def score_images(self, images, caption) -> np.ndarray:
-        return self.v.score(images, [caption] * len(images), template=self.question).numpy().astype(np.float64)
+        return score_padded(self.v, images, caption, self.question)
 
     def score_tiles(self, tile_idx, ks, state, path_of, caption_of, save_state, every=100, log=print):
         """Fills state["scores"][t, ks] for each tile; saves the state every `every` tiles."""
