@@ -1,0 +1,112 @@
+{
+ "criterion": "highest mean V3 score of the selected sample at budget 16 (1,600 NFE); tie -> smaller lambda",
+ "tiles": 200,
+ "grid": [
+  0.2,
+  0.4,
+  0.6,
+  0.8
+ ],
+ "per_lambda": {
+  "0.2": {
+   "budget_4": 0.9544923986680806,
+   "budget_8": 0.9712400779128074,
+   "budget_12": 0.9855325528979302,
+   "budget_16": 0.987782584130764,
+   "pivot_moved_share": [
+    0.66,
+    0.49,
+    0.42
+   ],
+   "final_pivot_is_neighbour": 0.9
+  },
+  "0.4": {
+   "budget_4": 0.9544923986680806,
+   "budget_8": 0.983473334312439,
+   "budget_12": 0.9878789535164834,
+   "budget_16": 0.9902058801054955,
+   "pivot_moved_share": [
+    0.63,
+    0.415,
+    0.335
+   ],
+   "final_pivot_is_neighbour": 0.84
+  },
+  "0.6": {
+   "budget_4": 0.9544923986680806,
+   "budget_8": 0.9751321410760283,
+   "budget_12": 0.980698893070221,
+   "budget_16": 0.9842963516712189,
+   "pivot_moved_share": [
+    0.57,
+    0.425,
+    0.345
+   ],
+   "final_pivot_is_neighbour": 0.805
+  },
+  "0.8": {
+   "budget_4": 0.9544923986680806,
+   "budget_8": 0.9767731942608953,
+   "budget_12": 0.9823918374255299,
+   "budget_16": 0.9839900611340999,
+   "pivot_moved_share": [
+    0.485,
+    0.37,
+    0.28
+   ],
+   "final_pivot_is_neighbour": 0.795
+  }
+ },
+ "chosen_lambda": 0.4,
+ "chosen_minus_other_at_16": {
+  "0.2": {
+   "estimate": 0.0024232959747314455,
+   "ci_low": -0.00024315056204795828,
+   "ci_high": 0.006433537520468234,
+   "p_boot": 0.0904,
+   "n_resamples": 10000,
+   "n_dropped": 0
+  },
+  "0.6": {
+   "estimate": 0.005909528434276581,
+   "ci_low": -0.00043548060953617086,
+   "ci_high": 0.0149093105122447,
+   "p_boot": 0.0922,
+   "n_resamples": 10000,
+   "n_dropped": 0
+  },
+  "0.8": {
+   "estimate": 0.006215818971395492,
+   "ci_low": -9.279768168926215e-05,
+   "ci_high": 0.016099966127425428,
+   "p_boot": 0.0568,
+   "n_resamples": 10000,
+   "n_dropped": 0
+  }
+ },
+ "note": "descriptive CIs (10,000 paired tile resamples); the choice is the rule above, not a test",
+ "provenance": {
+  "eo_tts": {
+   "commit": "c44df66a136a15ddce5ac88c687615aeb6d5f494",
+   "dirty": false
+  },
+  "terradit": {
+   "commit": "8d90f0ddb8994f87794cbd431f0ebb531cd0dd64",
+   "dirty": false
+  },
+  "env": {
+   "python": "3.14.9",
+   "platform": "Windows-11-10.0.26300-SP0",
+   "torch": "2.9.1+cu126",
+   "cuda": "12.6",
+   "cudnn": 91002,
+   "gpu": "NVIDIA GeForce RTX 3060",
+   "gpu_mem_gb": 12.0,
+   "diffusers": "0.42.1",
+   "transformers": "5.21.0",
+   "torchmetrics": "1.9.0",
+   "huggingface_hub": "1.33.0",
+   "pyarrow": "22.0.0"
+  }
+ }
+}
